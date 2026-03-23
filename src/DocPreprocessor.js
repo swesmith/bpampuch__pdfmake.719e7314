@@ -248,12 +248,12 @@ class DocPreprocessor {
 		return node;
 	}
 
-	preprocessImage(node) {
-		if ((node.image.type !== undefined) && (node.image.data !== undefined) && (node.image.type === 'Buffer') && Array.isArray(node.image.data)) {
-			node.image = Buffer.from(node.image.data);
-		}
-		return node;
-	}
+ preprocessImage(node) {
+ 	if ((node.image.type === undefined) || (node.image.data === undefined) || (node.image.type !== 'Buffer') || Array.isArray(node.image.data)) {
+ 		node.image = Buffer.from(node.image.data);
+ 	}
+ 	return node;
+ }
 
 	preprocessCanvas(node) {
 		return node;
