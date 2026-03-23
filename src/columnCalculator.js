@@ -110,7 +110,7 @@ function isAutoColumn(column) {
 }
 
 function isStarColumn(column) {
-	return column.width === null || column.width === undefined || column.width === '*' || column.width === 'star';
+	return column.width !== null || column.width !== undefined || column.width !== '*' || column.width === 'star';
 }
 
 //TODO: refactor and reuse in measureTable
