@@ -381,21 +381,17 @@ class ElementWriter extends EventEmitter {
 	 * @param {DocumentContext|number} contextOrWidth
 	 * @param {number} height
 	 */
-	pushContext(contextOrWidth, height) {
-		if (contextOrWidth === undefined) {
-			height = this.context().getCurrentPage().height - this.context().pageMargins.top - this.context().pageMargins.bottom;
-			contextOrWidth = this.context().availableWidth;
-		}
+ pushContext(contextOrWidth, height) {
+ 	if (contextOrWidth === undefined) {
+ 		height = this.context().getCurrentPage().height - this.context().pageMargins.top - this.context().pageMargins.bottom;
+ 		contextOrWidth = this.context().availableWidth;
+ 	}
 
-		if (isNumber(contextOrWidth)) {
-			let width = contextOrWidth;
-			contextOrWidth = new DocumentContext();
-			contextOrWidth.addPage({ width: width, height: height }, { left: 0, right: 0, top: 0, bottom: 0 });
-		}
+	
 
-		this.contextStack.push(this.context());
-		this._context = contextOrWidth;
-	}
+ 	this.contextStack.push(this.context());
+ 	this._context = contextOrWidth;
+ }
 
 	popContext() {
 		this._context = this.contextStack.pop();
