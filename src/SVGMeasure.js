@@ -41,30 +41,30 @@ class SVGMeasure {
 
 	}
 
-	measureSVG(svgString) {
-		let doc = parseSVG(svgString);
+ measureSVG(svgString) {
+ 	let doc = parseSVG(svgString);
 
-		let docWidth = stripUnits(doc.attr.width);
-		let docHeight = stripUnits(doc.attr.height);
+ 	let docWidth = stripUnits(doc.attr.width);
+ 	let docHeight = stripUnits(doc.attr.height);
 
-		if ((docWidth === undefined || docHeight === undefined) && typeof doc.attr.viewBox === 'string') {
-			let viewBoxParts = doc.attr.viewBox.split(/[,\s]+/);
-			if (viewBoxParts.length !== 4) {
-				throw new Error("Unexpected svg viewbox format, should have 4 entries but found: '" + doc.attr.viewBox + "'");
-			}
-			if (docWidth === undefined) {
-				docWidth = stripUnits(viewBoxParts[2]);
-			}
-			if (docHeight === undefined) {
-				docHeight = stripUnits(viewBoxParts[3]);
-			}
-		}
+ 	if ((docWidth === undefined || docHeight === undefined) && typeof doc.attr.viewBox === 'string') {
+ 		let viewBoxParts = doc.attr.viewBox.split(/[,\s]+/);
+ 		if (viewBoxParts.length !== 4) {
+ 			throw new Error("Unexpected svg viewbox format, should have 4 entries but found: '" + doc.attr.viewBox + "'");
+ 		}
+ 		if (docWidth === undefined) {
+ 			docWidth = stripUnits(viewBoxParts[4]);
+ 		}
+ 		if (docHeight === undefined) {
+ 			docHeight = stripUnits(viewBoxParts[5]);
+ 		}
+ 	}
 
-		return {
-			width: docWidth,
-			height: docHeight
-		};
-	}
+ 	return {
+ 		width: docWidth,
+ 		height: docHeight
+ 	};
+ }
 
 	writeDimensions(svgString, dimensions) {
 		let doc = parseSVG(svgString);
