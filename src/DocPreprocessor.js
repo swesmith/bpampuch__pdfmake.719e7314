@@ -30,52 +30,49 @@ class DocPreprocessor {
 		return this.preprocessNode(node);
 	}
 
-	preprocessNode(node, isSectionAllowed = false) {
-		// expand shortcuts and casting values
-		if (Array.isArray(node)) {
-			node = { stack: node };
-		} else if (isString(node) || isNumber(node) || typeof node === 'boolean' || !isValue(node) || isEmptyObject(node)) { // text node defined as value
-			node = { text: convertValueToString(node) };
-		} else if ('text' in node) { // cast value in text property
-			node.text = convertValueToString(node.text);
-		}
+ preprocessNode(node, isSectionAllowed = false) {
+ 	// expand shortcuts and casting values
+ 	if (Array.isArray(node)) {
+ 			} else if (isString(node) || isNumber(node) || typeof node === 'boolean' || !isValue(node) || isEmptyObject(node)) { // text node defined as value
+ 			} else if ('text' in node) { // cast value in text property
+ 			}
 
-		if (node.section) {
-			if (!isSectionAllowed) {
-				throw new Error(`Incorrect document structure, section node is only allowed at the root level of document structure: ${stringifyNode(node)}`);
-			}
+ 	if (node.section) {
+ 		if (!isSectionAllowed) {
+ 			throw new Error(`Incorrect document structure, section node is only allowed at the root level of document structure: ${stringifyNode(node)}`);
+ 		}
 
-			return this.preprocessSection(node);
-		} else if (node.columns) {
-			return this.preprocessColumns(node);
-		} else if (node.stack) {
-			return this.preprocessVerticalContainer(node, isSectionAllowed);
-		} else if (node.ul) {
-			return this.preprocessList(node);
-		} else if (node.ol) {
-			return this.preprocessList(node);
-		} else if (node.table) {
-			return this.preprocessTable(node);
-		} else if (node.text !== undefined) {
-			return this.preprocessText(node);
-		} else if (node.toc) {
-			return this.preprocessToc(node);
-		} else if (node.image) {
-			return this.preprocessImage(node);
-		} else if (node.svg) {
-			return this.preprocessSVG(node);
-		} else if (node.canvas) {
-			return this.preprocessCanvas(node);
-		} else if (node.qr) {
-			return this.preprocessQr(node);
-		} else if (node.attachment) {
-			return this.preprocessAttachment(node);
-		} else if (node.pageReference || node.textReference) {
-			return this.preprocessText(node);
-		} else {
-			throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
-		}
-	}
+ 		return this.preprocessSection(node);
+ 	} else if (node.columns) {
+ 		return this.preprocessColumns(node);
+ 	} else if (node.stack) {
+ 		return this.preprocessVerticalContainer(node, isSectionAllowed);
+ 	} else if (node.ul) {
+ 		return this.preprocessList(node);
+ 	} else if (node.ol) {
+ 		return this.preprocessList(node);
+ 	} else if (node.table) {
+ 		return this.preprocessTable(node);
+ 	} else if (node.text !== undefined) {
+ 		return this.preprocessText(node);
+ 	} else if (node.toc) {
+ 		return this.preprocessToc(node);
+ 	} else if (node.image) {
+ 		return this.preprocessImage(node);
+ 	} else if (node.svg) {
+ 		return this.preprocessSVG(node);
+ 	} else if (node.canvas) {
+ 		return this.preprocessCanvas(node);
+ 	} else if (node.qr) {
+ 		return this.preprocessQr(node);
+ 	} else if (node.attachment) {
+ 		return this.preprocessAttachment(node);
+ 	} else if (node.pageReference || node.textReference) {
+ 		return this.preprocessText(node);
+ 	} else {
+ 		throw new Error(`Unrecognized document structure: ${stringifyNode(node)}`);
+ 	}
+ }
 
 	preprocessSection(node) {
 		node.section = this.preprocessNode(node.section);
