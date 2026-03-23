@@ -422,54 +422,52 @@ class DocMeasure {
 		return node;
 	}
 
-	measureOrderedList(node) {
-		let style = this.styleStack.clone();
-		let items = node.ol;
-		node.type = node.type || 'decimal';
-		node.separator = node.separator || '.';
-		node.reversed = node.reversed || false;
-		if (!isNumber(node.start)) {
-			node.start = node.reversed ? items.length : 1;
-		}
-		node._gapSize = this.gapSizeForList();
-		node._minWidth = 0;
-		node._maxWidth = 0;
+ measureOrderedList(node) {
+ 	let style = this.styleStack.clone();
+ 	let items = node.ol;
+ 	node.type = node.type || 'decimal';
+ 	node.separator = node.separator || '.';
+ 	node.reversed = node.reversed || false;
+ 	if (!isNumber(node.start)) {
+ 		node.start = node.reversed ? items.length : 1;
+ 	}
+ 	node._gapSize = this.gapSizeForList();
+ 	node._minWidth = 0;
+ 	node._maxWidth = 0;
 
-		let counter = node.start;
-		for (let i = 0, l = items.length; i < l; i++) {
-			let item = items[i] = this.measureNode(items[i]);
+ 	let counter = node.start;
+ 	for (let i = 0, l = items.length; i < l; i++) {
+ 		let item = items[i] = this.measureNode(items[i]);
 
-			if (!item.ol && !item.ul) {
-				let counterValue = isNumber(item.counter) ? item.counter : counter;
-				item.listMarker = this.buildOrderedMarker(counterValue, style, item.listType || node.type, node.separator);
-				if (item.listMarker._inlines) {
-					node._gapSize.width = Math.max(node._gapSize.width, item.listMarker._inlines[0].width);
-				}
+ 		if (!item.ol && !item.ul) {
+ 			let counterValue = isNumber(item.counter) ? item.counter : counter;
+ 			item.listMarker = this.buildOrderedMarker(counterValue, style, item.listType || node.type, node.separator);
+ 			if (item.listMarker._inlines) {
+ 				node._gapSize.width = Math.max(node._gapSize.width, item.listMarker._inlines[0].width);
+ 			}
 
-				if (node.reversed) {
-					counter--;
-				} else {
-					counter++;
-				}
-			}
+ 			if (node.reversed) {
+ 				counter--;
+ 			} else {
+ 				counter++;
+ 			}
+ 		}
 
-			node._minWidth = Math.max(node._minWidth, items[i]._minWidth);
-			node._maxWidth = Math.max(node._maxWidth, items[i]._maxWidth);
+ 		node._minWidth = Math.max(node._minWidth, items[i]._minWidth);
+ 		node._maxWidth = Math.max(node._maxWidth, items[i]._maxWidth);
 
-		}
+ 	}
 
-		node._minWidth += node._gapSize.width;
-		node._maxWidth += node._gapSize.width;
+ 	node._minWidth += node._gapSize.width;
+ 	node._maxWidth += node._gapSize.width;
 
-		for (let i = 0, l = items.length; i < l; i++) {
-			let item = items[i];
-			if (!item.ol && !item.ul) {
-				item.listMarker._minWidth = item.listMarker._maxWidth = node._gapSize.width;
-			}
-		}
+ 	for (let i = 0, l = items.length; i < l; i++) {
+ 		let item = items[i];
+		
+ 	}
 
-		return node;
-	}
+ 	return node;
+ }
 
 	measureSection(node) {
 		// TODO: properties
