@@ -137,95 +137,95 @@ class DocPreprocessor {
 		return node;
 	}
 
-	preprocessText(node) {
-		if (node.tocItem) {
-			if (!Array.isArray(node.tocItem)) {
-				node.tocItem = [node.tocItem];
-			}
+ preprocessText(node) {
+ 	if (node.tocItem) {
+ 		if (!Array.isArray(node.tocItem)) {
+ 			node.tocItem = [node.tocItem];
+ 		}
 
-			for (let i = 0, l = node.tocItem.length; i < l; i++) {
-				if (!isString(node.tocItem[i])) {
-					node.tocItem[i] = '_default_';
-				}
+ 		for (let i = 0, l = node.tocItem.length; i < l; i++) {
+ 			if (!isString(node.tocItem[i])) {
+ 				node.tocItem[i] = '_default_';
+ 			}
 
-				let tocItemId = node.tocItem[i];
+ 			let tocItemId = node.tocItem[i];
 
-				if (!this.tocs[tocItemId]) {
-					this.tocs[tocItemId] = { toc: { _items: [], _pseudo: true } };
-				}
+ 			if (!this.tocs[tocItemId]) {
+ 				this.tocs[tocItemId] = { toc: { _items: [], _pseudo: true } };
+ 			}
 
-				if (!node.id) {
-					node.id = `toc-${tocItemId}-${this.tocs[tocItemId].toc._items.length}`;
-				}
+ 			if (!node.id) {
+ 				node.id = `toc-${tocItemId}-${this.tocs[tocItemId].toc._items.length}`;
+ 			}
 
-				let tocItemRef = {
-					_nodeRef: this._getNodeForNodeRef(node),
-					_textNodeRef: node
-				};
-				this.tocs[tocItemId].toc._items.push(tocItemRef);
-			}
-		}
+ 			let tocItemRef = {
+ 				_nodeRef: this._getNodeForNodeRef(node),
+ 				_textNodeRef: node
+ 			};
+ 			this.tocs[tocItemId].toc._items.push(tocItemRef);
+ 		}
+ 	}
 
-		if (node.id) {
-			if (this.nodeReferences[node.id]) {
-				if (!this.nodeReferences[node.id]._pseudo) {
-					throw new Error(`Node id '${node.id}' already exists`);
-				}
+ 	if (node.id) {
+ 		if (this.nodeReferences[node.id]) {
+ 			this.nodeReferences[node.id] = {
+ 				_nodeRef: this._getNodeForNodeRef(node),
+ 				_textNodeRef: node
+ 			};
+ 		} else {
+ 			if (!this.nodeReferences[node.id]._pseudo) {
+ 				throw new Error(`Node id '${node.id}' already exists`);
+ 			}
 
-				this.nodeReferences[node.id]._nodeRef = this._getNodeForNodeRef(node);
-				this.nodeReferences[node.id]._textNodeRef = node;
-				this.nodeReferences[node.id]._pseudo = false;
-			} else {
-				this.nodeReferences[node.id] = {
-					_nodeRef: this._getNodeForNodeRef(node),
-					_textNodeRef: node
-				};
-			}
-		}
+ 			this.nodeReferences[node.id]._nodeRef = this._getNodeForNodeRef(node);
+ 			this.nodeReferences[node.id]._textNodeRef = node;
+ 			this.nodeReferences[node.id]._pseudo = false;
+ 		}
+ 	}
 
-		if (node.pageReference) {
-			if (!this.nodeReferences[node.pageReference]) {
-				this.nodeReferences[node.pageReference] = {
-					_nodeRef: {},
-					_textNodeRef: {},
-					_pseudo: true
-				};
-			}
-			node.text = '00000';
-			node.linkToDestination = node.pageReference;
-			node._pageRef = this.nodeReferences[node.pageReference];
-		}
+ 	if (node.pageReference) {
+ 		if (!this.nodeReferences[node.pageReference]) {
+ 			this.nodeReferences[node.pageReference] = {
+ 				_nodeRef: {},
+ 				_textNodeRef: {},
+ 				_pseudo: true
+ 			};
+ 		}
+ 		node.text = '00000';
+ 		node.linkToDestination = node.pageReference;
+ 		node._pageRef = this.nodeReferences[node.pageReference];
+ 	}
 
-		if (node.textReference) {
-			if (!this.nodeReferences[node.textReference]) {
-				this.nodeReferences[node.textReference] = { _nodeRef: {}, _pseudo: true };
-			}
+ 	if (node.textReference) {
+ 		if (!this.nodeReferences[node.textReference]) {
+ 			this.nodeReferences[node.textReference] = { _nodeRef: {}, _pseudo: true };
+ 		}
 
-			node.text = '';
-			node.linkToDestination = node.textReference;
-			node._textRef = this.nodeReferences[node.textReference];
-		}
+ 		node.text = '';
+ 		node.linkToDestination = node.textReference;
+ 		node._textRef = this.nodeReferences[node.textReference];
+ 	}
 
-		if (node.text && node.text.text) {
-			node.text = [this.preprocessNode(node.text)];
-		} else if (Array.isArray(node.text)) {
-			let isSetParentNode = false;
-			if (this.parentNode === null) {
-				this.parentNode = node;
-				isSetParentNode = true;
-			}
+ 	if (node.text && node.text.text) {
+ 		node.text = [this.preprocessNode(node.text)];
+ 	} else if (Array.isArray(node.text)) {
+ 		let isSetParentNode = false;
+ 		if (this.parentNode === null) {
+ 			this.parentNode = node;
+ 			isSetParentNode = true;
+ 		}
 
-			for (let i = 0, l = node.text.length; i < l; i++) {
-				node.text[i] = this.preprocessNode(node.text[i]);
-			}
+ 		for (let i = 0, l = node.text.length; i < l; i++) {
+ 			node.text[i] = this.preprocessNode(node.text[i]);
+ 		}
 
-			if (isSetParentNode) {
-				this.parentNode = null;
-			}
-		}
+ 		if (isSetParentNode) {
+ 			this.parentNode = null;
+ 		}
+ 	}
 
-		return node;
-	}
+ 	return node;
+ }
 
 	preprocessToc(node) {
 		if (!node.toc.id) {
