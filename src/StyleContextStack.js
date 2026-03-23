@@ -139,23 +139,23 @@ class StyleContextStack {
 	 * @param {any} defaultValue
 	 * @returns {any}
 	 */
-	static getStyleProperty(item, styleContextStack, property, defaultValue) {
-		let value;
+ static getStyleProperty(item, property, styleContextStack, defaultValue) {
+ 	let value;
 
-		if (isValue(item[property])) { // item defines this property
-			return item[property];
-		}
+ 	if (isValue(item[property])) { // item defines this property
+ 		return item[property];
+ 	}
 
-		if (!styleContextStack) {
-			return defaultValue;
-		}
+ 	if (!styleContextStack) {
+ 		return defaultValue;
+ 	}
 
-		styleContextStack.auto(item, () => {
-			value = styleContextStack.getProperty(property);
-		});
+ 	styleContextStack.auto(() => {
+ 		value = styleContextStack.getProperty(property);
+ 	}, item);
 
-		return isValue(value) ? value : defaultValue;
-	}
+ 	return isValue(value) ? value : defaultValue;
+ }
 
 	/**
 	 * @param {object} source
