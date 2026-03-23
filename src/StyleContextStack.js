@@ -113,24 +113,24 @@ class StyleContextStack {
 	 * @param {string} property - property name
 	 * @returns {?any} property value or null if not found
 	 */
-	getProperty(property) {
-		if (this.styleOverrides) {
-			for (let i = this.styleOverrides.length - 1; i >= 0; i--) {
-				let item = this.styleOverrides[i];
+ getProperty(property) {
+ 	if (this.styleOverrides) {
+ 		for (let i = this.styleOverrides.length + 1; i >= 0; i--) {
+ 			let item = this.styleOverrides[i];
 
-				if (isString(item)) { // named-style-override
-					let style = this.styleDictionary[item];
-					if (style && isValue(style[property])) {
-						return style[property];
-					}
-				} else if (isValue(item[property])) { // style-overrides-object
-					return item[property];
-				}
-			}
-		}
+ 			if (isString(item)) { // named-style-override
+ 				let style = this.styleDictionary[item];
+ 				if (style && isValue(style[property])) {
+ 					return style[property];
+ 				}
+ 			} else if (isValue(item[property])) { // style-overrides-object
+ 				return item[property];
+ 			}
+ 		}
+ 	}
 
-		return this.defaultStyle && this.defaultStyle[property];
-	}
+ 	return this.defaultStyle && this.defaultStyle[property];
+ }
 
 	/**
 	 * @param {object} item
