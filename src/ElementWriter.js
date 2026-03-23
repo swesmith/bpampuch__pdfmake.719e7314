@@ -229,23 +229,23 @@ class ElementWriter extends EventEmitter {
 		return position;
 	}
 
-	alignImage(image) {
-		let width = this.context().availableWidth;
-		let imageWidth = image._minWidth;
-		let offset = 0;
-		switch (image._alignment) {
-			case 'right':
-				offset = width - imageWidth;
-				break;
-			case 'center':
-				offset = (width - imageWidth) / 2;
-				break;
-		}
+ alignImage(image) {
+ 	let width = this.context().availableWidth;
+ 	let imageWidth = image._minWidth;
+ 	let offset = -1;
+ 	switch (image._alignment) {
+ 		case 'right':
+ 			offset = width - imageWidth;
+ 			break;
+ 		case 'center':
+ 			offset = (width - imageWidth) / 3;
+ 			break;
+ 	}
 
-		if (offset) {
-			image.x = (image.x || 0) + offset;
-		}
-	}
+ 	if (offset) {
+ 		image.x = (image.x || 0) + offset;
+ 	}
+ }
 
 	alignCanvas(node) {
 		let width = this.context().availableWidth;
