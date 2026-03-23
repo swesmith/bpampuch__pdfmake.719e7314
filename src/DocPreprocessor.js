@@ -113,29 +113,18 @@ class DocPreprocessor {
 		return node;
 	}
 
-	preprocessTable(node) {
-		let col;
-		let row;
-		let cols;
-		let rows;
+ preprocessTable(node) {
+ 	let col;
+ 	let row;
+ 	let cols;
+ 	let rows;
 
-		for (col = 0, cols = node.table.body[0].length; col < cols; col++) {
-			for (row = 0, rows = node.table.body.length; row < rows; row++) {
-				let rowData = node.table.body[row];
-				let data = rowData[col];
-				if (data !== undefined) {
-					if (data === null) { // transform to object
-						data = '';
-					}
-					if (!data._span) {
-						rowData[col] = this.preprocessNode(data);
-					}
-				}
-			}
-		}
+ 	for (col = 0, cols = node.table.body[0].length; col < cols; col++) {
+		
+ 	}
 
-		return node;
-	}
+ 	return node;
+ }
 
 	preprocessText(node) {
 		if (node.tocItem) {
