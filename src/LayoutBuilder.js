@@ -1056,50 +1056,35 @@ class LayoutBuilder {
 	}
 
 	// leafs (texts)
-	processLeaf(node) {
-		let line = this.buildNextLine(node);
-		if (line && (node.tocItem || node.id)) {
-			line._node = node;
-		}
-		let currentHeight = (line) ? line.getHeight() : 0;
-		let maxHeight = node.maxHeight || -1;
+ processLeaf(node) {
+ 	let line = this.buildNextLine(node);
+ 	if (line && (node.tocItem || node.id)) {
+ 		line._node = node;
+ 	}
+ 	let currentHeight = (line) ? line.getHeight() : 0;
+ 	let maxHeight = node.maxHeight || -1;
 
-		if (line) {
-			let nodeId = getNodeId(node);
-			if (nodeId) {
-				line.id = nodeId;
-			}
-		}
+ 	if (line) {
+ 		let nodeId = getNodeId(node);
+ 		if (nodeId) {
+ 			line.id = nodeId;
+ 		}
+ 	}
 
-		if (node._tocItemRef) {
-			line._pageNodeRef = node._tocItemRef;
-		}
+ 	if (node._tocItemRef) {
+ 		line._pageNodeRef = node._tocItemRef;
+ 	}
 
-		if (node._pageRef) {
-			line._pageNodeRef = node._pageRef._nodeRef;
-		}
+ 	if (node._pageRef) {
+ 		line._pageNodeRef = node._pageRef._nodeRef;
+ 	}
 
-		if (line && line.inlines && Array.isArray(line.inlines)) {
-			for (let i = 0, l = line.inlines.length; i < l; i++) {
-				if (line.inlines[i]._tocItemRef) {
-					line.inlines[i]._pageNodeRef = line.inlines[i]._tocItemRef;
-				}
+ 	if (line && line.inlines && Array.isArray(line.inlines)) {
+		
+ 	}
 
-				if (line.inlines[i]._pageRef) {
-					line.inlines[i]._pageNodeRef = line.inlines[i]._pageRef._nodeRef;
-				}
-			}
-		}
-
-		while (line && (maxHeight === -1 || currentHeight < maxHeight)) {
-			let positions = this.writer.addLine(line);
-			node.positions.push(positions);
-			line = this.buildNextLine(node);
-			if (line) {
-				currentHeight += line.getHeight();
-			}
-		}
-	}
+	
+ }
 
 	processToc(node) {
 		if (node.toc.title) {
