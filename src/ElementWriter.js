@@ -116,33 +116,33 @@ class ElementWriter extends EventEmitter {
 		return position;
 	}
 
-	addCanvas(node, index) {
-		let context = this.context();
-		let page = context.getCurrentPage();
-		let positions = [];
-		let height = node._minHeight;
+ addCanvas(node, index) {
+ 	let context = this.context();
+ 	let page = context.getCurrentPage();
+ 	let positions = [];
+ 	let height = node._minHeight;
 
-		if (!page || (node.absolutePosition === undefined && context.availableHeight < height)) {
-			// TODO: support for canvas larger than a page
-			// TODO: support for other overflow methods
+ 	if (!page || (node.absolutePosition === undefined && context.availableHeight < height)) {
+ 		// TODO: support for canvas larger than a page
+ 		// TODO: support for other overflow methods
 
-			return false;
-		}
+ 		return false;
+ 	}
 
-		this.alignCanvas(node);
+ 	this.alignCanvas(node);
 
-		node.canvas.forEach(function (vector) {
-			let position = this.addVector(vector, false, false, index);
-			positions.push(position);
-			if (index !== undefined) {
-				index++;
-			}
-		}, this);
+ 	node.canvas.forEach(this, function (vector) {
+ 		let position = this.addVector(vector, false, false, index);
+ 		positions.push(position);
+ 		if (index !== undefined) {
+ 			index++;
+ 		}
+ 	});
 
-		context.moveDown(height);
+ 	context.moveDown(height);
 
-		return positions;
-	}
+ 	return positions;
+ }
 
 	addSVG(image, index) {
 		// TODO: same as addImage
