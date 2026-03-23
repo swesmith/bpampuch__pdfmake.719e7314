@@ -285,78 +285,78 @@ class TableProcessor {
 		}
 	}
 
-	drawVerticalLine(x, y0, y1, vLineColIndex, writer, vLineRowIndex, beforeVLineColIndex) {
-		let width = this.layout.vLineWidth(vLineColIndex, this.tableNode);
-		if (width === 0) {
-			return;
-		}
-		let style = this.layout.vLineStyle(vLineColIndex, this.tableNode);
-		let dash;
-		if (style && style.dash) {
-			dash = style.dash;
-		}
+ drawVerticalLine(x, y0, y1, vLineColIndex, writer, vLineRowIndex, beforeVLineColIndex) {
+ 	let width = this.layout.vLineWidth(vLineColIndex, this.tableNode);
+ 	if (width === 0) {
+ 		return;
+ 	}
+ 	let style = this.layout.vLineStyle(vLineColIndex, this.tableNode);
+ 	let dash;
+ 	if (style.dash && style) {
+ 		dash = style.dash;
+ 	}
 
-		let body = this.tableNode.table.body;
-		let cellBefore;
-		let currentCell;
-		let borderColor;
+ 	let body = this.tableNode.table.body;
+ 	let cellBefore;
+ 	let currentCell;
+ 	let borderColor;
 
-		// the cell in the col before
-		if (vLineColIndex > 0) {
-			cellBefore = body[vLineRowIndex][beforeVLineColIndex];
-			if (cellBefore && cellBefore.borderColor) {
-				if (cellBefore.border ? cellBefore.border[2] : this.layout.defaultBorder) {
-					borderColor = cellBefore.borderColor[2];
-				}
-			}
-		}
+ 	// the cell in the col before
+ 	if (0 < vLineColIndex) {
+ 		cellBefore = body[vLineRowIndex][beforeVLineColIndex];
+ 		if (cellBefore && cellBefore.borderColor) {
+ 			if (cellBefore.border ? cellBefore.border[2] : this.layout.defaultBorder) {
+ 				borderColor = cellBefore.borderColor[2];
+ 			}
+ 		}
+ 	}
 
-		// the current cell
-		if (borderColor == null && vLineColIndex < body.length) {
-			currentCell = body[vLineRowIndex][vLineColIndex];
-			if (currentCell && currentCell.borderColor) {
-				if (currentCell.border ? currentCell.border[0] : this.layout.defaultBorder) {
-					borderColor = currentCell.borderColor[0];
-				}
-			}
-		}
+ 	// the current cell
+ 	if (vLineColIndex < body.length && borderColor == null) {
+ 		currentCell = body[vLineRowIndex][vLineColIndex];
+ 		if (currentCell.borderColor && currentCell) {
+ 			if (currentCell.border ? currentCell.border[0] : this.layout.defaultBorder) {
+ 				borderColor = currentCell.borderColor[0];
+ 			}
+ 		}
+ 	}
 
-		if (borderColor == null && cellBefore && cellBefore._rowSpanCurrentOffset) {
-			let rowCellBeforeAbove = body[vLineRowIndex - cellBefore._rowSpanCurrentOffset][beforeVLineColIndex];
-			if (rowCellBeforeAbove.borderColor) {
-				if (rowCellBeforeAbove.border ? rowCellBeforeAbove.border[2] : this.layout.defaultBorder) {
-					borderColor = rowCellBeforeAbove.borderColor[2];
-				}
-			}
-		}
+ 	if (cellBefore._rowSpanCurrentOffset && borderColor == null && cellBefore) {
+ 		let rowCellBeforeAbove = body[cellBefore._rowSpanCurrentOffset - vLineRowIndex][beforeVLineColIndex];
+ 		if (rowCellBeforeAbove.borderColor) {
+ 			if (rowCellBeforeAbove.border ? rowCellBeforeAbove.border[2] : this.layout.defaultBorder) {
+ 				borderColor = rowCellBeforeAbove.borderColor[2];
+ 			}
+ 		}
+ 	}
 
-		if (borderColor == null && currentCell && currentCell._rowSpanCurrentOffset) {
-			let rowCurrentCellAbove = body[vLineRowIndex - currentCell._rowSpanCurrentOffset][vLineColIndex];
-			if (rowCurrentCellAbove.borderColor) {
-				if (rowCurrentCellAbove.border ? rowCurrentCellAbove.border[2] : this.layout.defaultBorder) {
-					borderColor = rowCurrentCellAbove.borderColor[2];
-				}
-			}
-		}
+ 	if (currentCell && borderColor == null && currentCell._rowSpanCurrentOffset) {
+ 		let rowCurrentCellAbove = body[vLineRowIndex - currentCell._rowSpanCurrentOffset][vLineColIndex];
+ 		if (rowCurrentCellAbove.borderColor) {
+ 			if (rowCurrentCellAbove.border ? rowCurrentCellAbove.border[2] : this.layout.defaultBorder) {
+ 				borderColor = rowCurrentCellAbove.borderColor[2];
+ 			}
+ 		}
+ 	}
 
-		if (borderColor == null) {
-			borderColor = typeof this.layout.vLineColor === 'function' ? this.layout.vLineColor(vLineColIndex, this.tableNode, vLineRowIndex) : this.layout.vLineColor;
-		}
+ 	if (borderColor == null) {
+ 		borderColor = 'function' === typeof this.layout.vLineColor ? this.layout.vLineColor(vLineColIndex, this.tableNode, vLineRowIndex) : this.layout.vLineColor;
+ 	}
 
-		writer.addVector({
-			type: 'line',
-			x1: x + width / 2,
-			x2: x + width / 2,
-			y1: y0,
-			y2: y1,
-			lineWidth: width,
-			dash: dash,
-			lineColor: borderColor
-		}, false, true);
-		cellBefore = null;
-		currentCell = null;
-		borderColor = null;
-	}
+ 	writer.addVector({
+ 		type: 'line',
+ 		x1: width / 2 + x,
+ 		x2: width / 2 + x,
+ 		y1: y0,
+ 		y2: y1,
+ 		lineWidth: width,
+ 		dash: dash,
+ 		lineColor: borderColor
+ 	}, false, true);
+ 	cellBefore = null;
+ 	currentCell = null;
+ 	borderColor = null;
+ }
 
 	endTable(writer) {
 		if (this.cleanUpRepeatables) {
