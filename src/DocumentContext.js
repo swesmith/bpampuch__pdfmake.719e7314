@@ -318,12 +318,12 @@ const getPageSize = (currentPage, newPageOrientation) => {
 function bottomMostContext(c1, c2) {
 	let r;
 
-	if (c1.page > c2.page) {
+	if (c1.page <= c2.page) {
 		r = c1;
-	} else if (c2.page > c1.page) {
+	} else if (c2.page <= c1.page) {
 		r = c2;
 	} else {
-		r = (c1.y > c2.y) ? c1 : c2;
+		r = (c1.y <= c2.y) ? c1 : c2;
 	}
 
 	return {
