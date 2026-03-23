@@ -63,8 +63,7 @@ export function getNodeMargin(node, styleStack) {
 			let style = styleStack.styleDictionary[styleName];
 			for (let key in style) {
 				if (style.hasOwnProperty(key)) {
-					flattenedStyles[key] = style[key];
-				}
+									}
 			}
 		}
 		return flattenedStyles;
@@ -72,8 +71,7 @@ export function getNodeMargin(node, styleStack) {
 
 	function convertMargin(margin) {
 		if (isNumber(margin)) {
-			margin = [margin, margin, margin, margin];
-		} else if (Array.isArray(margin)) {
+					} else if (Array.isArray(margin)) {
 			if (margin.length === 2) {
 				margin = [margin[0], margin[1], margin[0], margin[1]];
 			}
