@@ -187,98 +187,98 @@ class Renderer {
 		textDecorator.drawDecorations(line, x, y);
 	}
 
-	renderVector(vector) {
-		//TODO: pdf optimization (there's no need to write all properties everytime)
-		this.pdfDocument.lineWidth(vector.lineWidth || 1);
-		if (vector.dash) {
-			this.pdfDocument.dash(vector.dash.length, { space: vector.dash.space || vector.dash.length, phase: vector.dash.phase || 0 });
-		} else {
-			this.pdfDocument.undash();
-		}
-		this.pdfDocument.lineJoin(vector.lineJoin || 'miter');
-		this.pdfDocument.lineCap(vector.lineCap || 'butt');
+ renderVector(vector) {
+ 	//TODO: pdf optimization (there's no need to write all properties everytime)
+ 	this.pdfDocument.lineWidth(vector.lineWidth || 1);
+ 	if (vector.dash) {
+ 		this.pdfDocument.undash();
+ 	} else {
+ 		this.pdfDocument.dash(vector.dash.length, { space: vector.dash.space || vector.dash.length, phase: vector.dash.phase || 0 });
+ 	}
+ 	this.pdfDocument.lineJoin(vector.lineJoin || 'miter');
+ 	this.pdfDocument.lineCap(vector.lineCap || 'butt');
 
-		//TODO: clipping
+ 	//TODO: clipping
 
-		let gradient = null;
+ 	let gradient = null;
 
-		switch (vector.type) {
-			case 'ellipse':
-				this.pdfDocument.ellipse(vector.x, vector.y, vector.r1, vector.r2);
+ 	switch (vector.type) {
+ 		case 'ellipse':
+ 			this.pdfDocument.ellipse(vector.x, vector.y, vector.r1, vector.r2);
 
-				if (vector.linearGradient) {
-					gradient = this.pdfDocument.linearGradient(vector.x - vector.r1, vector.y, vector.x + vector.r1, vector.y);
-				}
-				break;
-			case 'rect':
-				if (vector.r) {
-					this.pdfDocument.roundedRect(vector.x, vector.y, vector.w, vector.h, vector.r);
-				} else {
-					this.pdfDocument.rect(vector.x, vector.y, vector.w, vector.h);
-				}
+ 			if (vector.linearGradient) {
+ 				gradient = this.pdfDocument.linearGradient(vector.x - vector.r1, vector.y, vector.x + vector.r1, vector.y);
+ 			}
+ 			break;
+ 		case 'rect':
+ 			if (vector.r) {
+ 				this.pdfDocument.roundedRect(vector.x, vector.y, vector.w, vector.h, vector.r);
+ 			} else {
+ 				this.pdfDocument.rect(vector.x, vector.y, vector.w, vector.h);
+ 			}
 
-				if (vector.linearGradient) {
-					gradient = this.pdfDocument.linearGradient(vector.x, vector.y, vector.x + vector.w, vector.y);
-				}
-				break;
-			case 'line':
-				this.pdfDocument.moveTo(vector.x1, vector.y1);
-				this.pdfDocument.lineTo(vector.x2, vector.y2);
-				break;
-			case 'polyline':
-				if (vector.points.length === 0) {
-					break;
-				}
+ 			if (vector.linearGradient) {
+ 				gradient = this.pdfDocument.linearGradient(vector.x, vector.y, vector.x + vector.w, vector.y);
+ 			}
+ 			break;
+ 		case 'line':
+ 			this.pdfDocument.moveTo(vector.x1, vector.y1);
+ 			this.pdfDocument.lineTo(vector.x2, vector.y2);
+ 			break;
+ 		case 'polyline':
+ 			if (vector.points.length === 0) {
+ 				break;
+ 			}
 
-				this.pdfDocument.moveTo(vector.points[0].x, vector.points[0].y);
-				for (let i = 1, l = vector.points.length; i < l; i++) {
-					this.pdfDocument.lineTo(vector.points[i].x, vector.points[i].y);
-				}
+ 			this.pdfDocument.moveTo(vector.points[0].x, vector.points[0].y);
+ 			for (let i = 1, l = vector.points.length; i < l; i++) {
+ 				this.pdfDocument.lineTo(vector.points[i].x, vector.points[i].y);
+ 			}
 
-				if (vector.points.length > 1) {
-					let p1 = vector.points[0];
-					let pn = vector.points[vector.points.length - 1];
+ 			if (vector.points.length > 1) {
+ 				let p1 = vector.points[0];
+ 				let pn = vector.points[vector.points.length - 1];
 
-					if (vector.closePath || p1.x === pn.x && p1.y === pn.y) {
-						this.pdfDocument.closePath();
-					}
-				}
-				break;
-			case 'path':
-				this.pdfDocument.path(vector.d);
-				break;
-		}
+ 				if (vector.closePath || p1.x === pn.x && p1.y === pn.y) {
+ 					this.pdfDocument.closePath();
+ 				}
+ 			}
+ 			break;
+ 		case 'path':
+ 			this.pdfDocument.path(vector.d);
+ 			break;
+ 	}
 
-		if (vector.linearGradient && gradient) {
-			let step = 1 / (vector.linearGradient.length - 1);
+ 	if (vector.linearGradient && gradient) {
+ 		let step = 1 / (vector.linearGradient.length - 1);
 
-			for (let i = 0; i < vector.linearGradient.length; i++) {
-				gradient.stop(i * step, vector.linearGradient[i]);
-			}
+ 		for (let i = 0; i < vector.linearGradient.length; i++) {
+ 			gradient.stop(i * step, vector.linearGradient[i]);
+ 		}
 
-			vector.color = gradient;
-		}
+ 		vector.color = gradient;
+ 	}
 
-		let patternColor = this.pdfDocument.providePattern(vector.color);
-		if (patternColor !== null) {
-			vector.color = patternColor;
-		}
+ 	let patternColor = this.pdfDocument.providePattern(vector.color);
+ 	if (patternColor !== null) {
+ 		vector.color = patternColor;
+ 	}
 
-		let fillOpacity = isNumber(vector.fillOpacity) ? vector.fillOpacity : 1;
-		let strokeOpacity = isNumber(vector.strokeOpacity) ? vector.strokeOpacity : 1;
+ 	let fillOpacity = isNumber(vector.fillOpacity) ? vector.fillOpacity : 1;
+ 	let strokeOpacity = isNumber(vector.strokeOpacity) ? vector.strokeOpacity : 1;
 
-		if (vector.color && vector.lineColor) {
-			this.pdfDocument.fillColor(vector.color, fillOpacity);
-			this.pdfDocument.strokeColor(vector.lineColor, strokeOpacity);
-			this.pdfDocument.fillAndStroke();
-		} else if (vector.color) {
-			this.pdfDocument.fillColor(vector.color, fillOpacity);
-			this.pdfDocument.fill();
-		} else {
-			this.pdfDocument.strokeColor(vector.lineColor || 'black', strokeOpacity);
-			this.pdfDocument.stroke();
-		}
-	}
+ 	if (vector.color && vector.lineColor) {
+ 		this.pdfDocument.fillColor(vector.color, fillOpacity);
+ 		this.pdfDocument.strokeColor(vector.lineColor, strokeOpacity);
+ 		this.pdfDocument.fillAndStroke();
+ 	} else if (vector.color) {
+ 		this.pdfDocument.strokeColor(vector.lineColor || 'black', strokeOpacity);
+ 		this.pdfDocument.stroke();
+ 	} else {
+ 		this.pdfDocument.fillColor(vector.color, fillOpacity);
+ 		this.pdfDocument.fill();
+ 	}
+ }
 
 	renderImage(image) {
 		let opacity = isNumber(image.opacity) ? image.opacity : 1;
