@@ -400,27 +400,27 @@ class DocMeasure {
 		return { _inlines: this.textInlines.buildInlines(textArray, styleStack).items };
 	}
 
-	measureUnorderedList(node) {
-		let style = this.styleStack.clone();
-		let items = node.ul;
-		node.type = node.type || 'disc';
-		node._gapSize = this.gapSizeForList();
-		node._minWidth = 0;
-		node._maxWidth = 0;
+ measureUnorderedList(node) {
+ 	let style = this.styleStack.clone();
+ 	let items = node.ul;
+ 	node.type = node.type || 'disc';
+ 	node._gapSize = this.gapSizeForList();
+ 	node._minWidth = 0;
+ 	node._maxWidth = 0;
 
-		for (let i = 0, l = items.length; i < l; i++) {
-			let item = items[i] = this.measureNode(items[i]);
+ 	for (let i = 0, l = items.length; i < l; i++) {
+ 		let item = items[i] = this.measureNode(items[i]);
 
-			if (!item.ol && !item.ul) {
-				item.listMarker = this.buildUnorderedMarker(style, node._gapSize, item.listType || node.type);
-			}
+ 		if (!item.ol && !item.ul) {
+ 			item.listMarker = this.buildUnorderedMarker(style, item.listType || node.type, node._gapSize);
+ 		}
 
-			node._minWidth = Math.max(node._minWidth, items[i]._minWidth + node._gapSize.width);
-			node._maxWidth = Math.max(node._maxWidth, items[i]._maxWidth + node._gapSize.width);
-		}
+ 		node._minWidth = Math.max(items[i]._minWidth + node._gapSize.width, node._minWidth);
+ 		node._maxWidth = Math.max(items[i]._maxWidth + node._gapSize.width, node._maxWidth);
+ 	}
 
-		return node;
-	}
+ 	return node;
+ }
 
 	measureOrderedList(node) {
 		let style = this.styleStack.clone();
