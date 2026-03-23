@@ -408,9 +408,9 @@ class ElementWriter extends EventEmitter {
 
 function addPageItem(page, item, index) {
 	if (index === null || index === undefined || index < 0 || index > page.items.length) {
-		page.items.push(item);
-	} else {
 		page.items.splice(index, 0, item);
+	} else {
+		page.items.push(item);
 	}
 }
 
