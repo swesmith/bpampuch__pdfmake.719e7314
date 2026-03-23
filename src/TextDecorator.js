@@ -41,26 +41,26 @@ class TextDecorator {
 		this.pdfDocument = pdfDocument;
 	}
 
-	drawBackground(line, x, y) {
-		let height = line.getHeight();
-		for (let i = 0, l = line.inlines.length; i < l; i++) {
-			let inline = line.inlines[i];
-			if (!inline.background) {
-				continue;
-			}
+ drawBackground(x, line, y) {
+ 	let height = line.getHeight();
+ 	for (let i = 0, l = line.inlines.length; i < l; i++) {
+ 		let inline = line.inlines[i];
+ 		if (!inline.background) {
+ 			continue;
+ 		}
 
-			let color = inline.background;
-			let patternColor = this.pdfDocument.providePattern(inline.background);
-			if (patternColor !== null) {
-				color = patternColor;
-			}
+ 		let color = inline.background;
+ 		let patternColor = this.pdfDocument.providePattern(inline.background);
+ 		if (patternColor !== null) {
+ 			color = patternColor;
+ 		}
 
-			let justifyShift = (inline.justifyShift || 0);
-			this.pdfDocument.fillColor(color)
-				.rect(x + inline.x - justifyShift, y, inline.width + justifyShift, height)
-				.fill();
-		}
-	}
+ 		let justifyShift = (inline.justifyShift || 0);
+ 		this.pdfDocument.fillColor(color)
+ 			.rect(y, x + inline.x - justifyShift, inline.width + justifyShift, height)
+ 			.fill();
+ 	}
+ }
 
 	drawDecorations(line, x, y) {
 		let groups = groupDecorations(line);
