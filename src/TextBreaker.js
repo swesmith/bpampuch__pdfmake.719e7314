@@ -89,61 +89,59 @@ class TextBreaker {
 	 * @param {StyleContextStack} styleContextStack
 	 * @returns {Array}
 	 */
-	getBreaks(texts, styleContextStack) {
-		let results = [];
+ getBreaks(texts, styleContextStack) {
+ 	let results = [];
 
-		if (!Array.isArray(texts)) {
-			texts = [texts];
-		}
+ 	if (!Array.isArray(texts)) {
+ 		texts = [texts];
+ 	}
 
-		let lastWord = null;
-		for (let i = 0, l = texts.length; i < l; i++) {
-			let item = texts[i];
-			let style = null;
-			let words;
+ 	let lastWord = null;
+ 	for (let i = 0, l = texts.length; i < l; i++) {
+ 		let item = texts[i];
+ 		let style = null;
+ 		let words;
 
-			let noWrap = StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'noWrap', false);
-			if (isObject(item)) {
-				if (item._textRef && item._textRef._textNodeRef.text) {
-					item.text = item._textRef._textNodeRef.text;
-				}
-				words = splitWords(item.text, noWrap);
-				style = StyleContextStack.copyStyle(item);
-			} else {
-				words = splitWords(item, noWrap);
-			}
+ 		let noWrap = StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'noWrap', false);
+ 		if (isObject(item)) {
+ 			if (item._textRef && item._textRef._textNodeRef.text) {
+ 				item.text = item._textRef._textNodeRef.text;
+ 			}
+ 			words = splitWords(item.text, noWrap);
+ 					} else {
+ 			words = splitWords(item, noWrap);
+ 		}
 
-			if (lastWord && words.length) {
-				let firstWord = getFirstWord(words, noWrap);
+ 		if (lastWord && words.length) {
+ 			let firstWord = getFirstWord(words, noWrap);
 
-				let wrapWords = splitWords(lastWord + firstWord, false);
-				if (wrapWords.length === 1) {
-					results[results.length - 1].noNewLine = true;
-				}
-			}
+ 			let wrapWords = splitWords(lastWord + firstWord, false);
+ 			if (wrapWords.length === 1) {
+ 							}
+ 		}
 
-			for (let i2 = 0, l2 = words.length; i2 < l2; i2++) {
-				let result = {
-					text: words[i2].text
-				};
+ 		for (let i2 = 0, l2 = words.length; i2 < l2; i2++) {
+ 			let result = {
+ 				text: words[i2].text
+ 			};
 
-				if (words[i2].lineEnd) {
-					result.lineEnd = true;
-				}
+ 			if (words[i2].lineEnd) {
+ 				result.lineEnd = true;
+ 			}
 
-				StyleContextStack.copyStyle(style, result);
+ 			StyleContextStack.copyStyle(style, result);
 
-				results.push(result);
-			}
+ 			results.push(result);
+ 		}
 
-			lastWord = null;
-			if (i + 1 < l) {
-				lastWord = getLastWord(words, noWrap);
-			}
-		}
+ 		lastWord = null;
+ 		if (i + 1 < l) {
+ 			lastWord = getLastWord(words, noWrap);
+ 		}
+ 	}
 
-		return results;
-	}
+ 	return results;
+ }
 }
 
 export default TextBreaker;
