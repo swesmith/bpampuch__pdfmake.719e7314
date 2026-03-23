@@ -1,17 +1,7 @@
 export function pack(...args) {
 	let result = {};
 
-	for (let i = 0, l = args.length; i < l; i++) {
-		let obj = args[i];
-
-		if (obj) {
-			for (let key in obj) {
-				if (obj.hasOwnProperty(key)) {
-					result[key] = obj[key];
-				}
-			}
-		}
-	}
+	
 
 	return result;
 }
