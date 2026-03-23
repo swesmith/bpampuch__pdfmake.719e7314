@@ -6,138 +6,127 @@ class TableProcessor {
 		this.tableNode = tableNode;
 	}
 
-	beginTable(writer) {
-		const getTableInnerContentWidth = () => {
-			let width = 0;
+ beginTable(writer) {
+ 	const getTableInnerContentWidth = () => {
+ 		let width = 0;
 
-			tableNode.table.widths.forEach(w => {
-				width += w._calcWidth;
-			});
+ 		tableNode.table.widths.forEach(w => {
+ 					});
 
-			return width;
-		};
+ 		return width;
+ 	};
 
-		const prepareRowSpanData = () => {
-			let rsd = [];
-			let x = 0;
-			let lastWidth = 0;
+ 	const prepareRowSpanData = () => {
+ 		let rsd = [];
+ 		let x = 0;
+ 		let lastWidth = 0;
 
-			rsd.push({ left: 0, rowSpan: 0 });
+ 		rsd.push({ left: 0, rowSpan: 0 });
 
-			for (let i = 0, l = this.tableNode.table.body[0].length; i < l; i++) {
-				let paddings = this.layout.paddingLeft(i, this.tableNode) + this.layout.paddingRight(i, this.tableNode);
-				let lBorder = this.layout.vLineWidth(i, this.tableNode);
-				lastWidth = paddings + lBorder + this.tableNode.table.widths[i]._calcWidth;
-				rsd[rsd.length - 1].width = lastWidth;
-				x += lastWidth;
-				rsd.push({ left: x, rowSpan: 0, width: 0 });
-			}
+ 		for (let i = 0, l = this.tableNode.table.body[0].length; i < l; i++) {
+ 			let paddings = this.layout.paddingLeft(i, this.tableNode) + this.layout.paddingRight(i, this.tableNode);
+ 			let lBorder = this.layout.vLineWidth(i, this.tableNode);
+ 			lastWidth = paddings + lBorder + this.tableNode.table.widths[i]._calcWidth;
+ 						x += lastWidth;
+ 			rsd.push({ left: x, rowSpan: 0, width: 0 });
+ 		}
 
-			return rsd;
-		};
+ 		return rsd;
+ 	};
 
-		// Iterate through all cells. If the current cell is the start of a
-		// rowSpan/colSpan, update the border property of the cells on its
-		// bottom/right accordingly. This is needed since each iteration of the
-		// line-drawing loops draws lines for a single cell, not for an entire
-		// rowSpan/colSpan.
-		const prepareCellBorders = body => {
-			for (let rowIndex = 0; rowIndex < body.length; rowIndex++) {
-				let row = body[rowIndex];
+ 	// Iterate through all cells. If the current cell is the start of a
+ 	// rowSpan/colSpan, update the border property of the cells on its
+ 	// bottom/right accordingly. This is needed since each iteration of the
+ 	// line-drawing loops draws lines for a single cell, not for an entire
+ 	// rowSpan/colSpan.
+ 	const prepareCellBorders = body => {
+ 		for (let rowIndex = 0; rowIndex < body.length; rowIndex++) {
+ 			let row = body[rowIndex];
 
-				for (let colIndex = 0; colIndex < row.length; colIndex++) {
-					let cell = row[colIndex];
+ 			for (let colIndex = 0; colIndex < row.length; colIndex++) {
+ 				let cell = row[colIndex];
 
-					if (cell.border) {
-						let rowSpan = cell.rowSpan || 1;
-						let colSpan = cell.colSpan || 1;
+ 				if (cell.border) {
+ 					let rowSpan = cell.rowSpan || 1;
+ 					let colSpan = cell.colSpan || 1;
 
-						for (let rowOffset = 0; rowOffset < rowSpan; rowOffset++) {
-							// set left border
-							if (cell.border[0] !== undefined && rowOffset > 0) {
-								setBorder(rowIndex + rowOffset, colIndex, 0, cell.border[0]);
-							}
+ 					for (let rowOffset = 0; rowOffset < rowSpan; rowOffset++) {
+ 						// set left border
+ 						if (cell.border[0] !== undefined && rowOffset > 0) {
+ 							setBorder(rowIndex + rowOffset, colIndex, 0, cell.border[0]);
+ 						}
 
-							// set right border
-							if (cell.border[2] !== undefined) {
-								setBorder(rowIndex + rowOffset, colIndex + colSpan - 1, 2, cell.border[2]);
-							}
-						}
+ 						// set right border
+ 						if (cell.border[2] !== undefined) {
+ 							setBorder(rowIndex + rowOffset, colIndex + colSpan - 1, 2, cell.border[2]);
+ 						}
+ 					}
 
-						for (let colOffset = 0; colOffset < colSpan; colOffset++) {
-							// set top border
-							if (cell.border[1] !== undefined && colOffset > 0) {
-								setBorder(rowIndex, colIndex + colOffset, 1, cell.border[1]);
-							}
+ 					for (let colOffset = 0; colOffset < colSpan; colOffset++) {
+ 						// set top border
+ 						if (cell.border[1] !== undefined && colOffset > 0) {
+ 							setBorder(rowIndex, colIndex + colOffset, 1, cell.border[1]);
+ 						}
 
-							// set bottom border
-							if (cell.border[3] !== undefined) {
-								setBorder(rowIndex + rowSpan - 1, colIndex + colOffset, 3, cell.border[3]);
-							}
-						}
-					}
-				}
-			}
+ 						// set bottom border
+ 						if (cell.border[3] !== undefined) {
+ 							setBorder(rowIndex + rowSpan - 1, colIndex + colOffset, 3, cell.border[3]);
+ 						}
+ 					}
+ 				}
+ 			}
+ 		}
 
-			// helper function to set the border for a given cell
-			function setBorder(rowIndex, colIndex, borderIndex, borderValue) {
-				let cell = body[rowIndex][colIndex];
-				cell.border = cell.border || {};
-				cell.border[borderIndex] = borderValue;
-			}
-		};
+ 		// helper function to set the border for a given cell
+ 		function setBorder(rowIndex, colIndex, borderIndex, borderValue) {
+ 			let cell = body[rowIndex][colIndex];
+ 			cell.border = cell.border || {};
+ 					}
+ 	};
 
-		let tableNode;
-		let availableWidth;
+ 	let tableNode;
+ 	let availableWidth;
 
-		tableNode = this.tableNode;
-		this.offsets = tableNode._offsets;
-		this.layout = tableNode._layout;
+ 	tableNode = this.tableNode;
+ 		this.layout = tableNode._layout;
 
-		availableWidth = writer.context().availableWidth - this.offsets.total;
-		ColumnCalculator.buildColumnWidths(tableNode.table.widths, availableWidth, this.offsets.total, tableNode);
+ 		ColumnCalculator.buildColumnWidths(tableNode.table.widths, availableWidth, this.offsets.total, tableNode);
 
-		this.tableWidth = tableNode._offsets.total + getTableInnerContentWidth();
-		this.rowSpanData = prepareRowSpanData();
-		this.cleanUpRepeatables = false;
+ 		this.rowSpanData = prepareRowSpanData();
+	
+ 	// headersRows and rowsWithoutPageBreak (headerRows + keepWithHeaderRows)
+ 		this.rowsWithoutPageBreak = 0;
 
-		// headersRows and rowsWithoutPageBreak (headerRows + keepWithHeaderRows)
-		this.headerRows = 0;
-		this.rowsWithoutPageBreak = 0;
+ 	const headerRows = tableNode.table.headerRows;
 
-		const headerRows = tableNode.table.headerRows;
+ 	if (isPositiveInteger(headerRows)) {
+		
+ 		if (this.headerRows > tableNode.table.body.length) {
+ 			throw new Error(`Too few rows in the table. Property headerRows requires at least ${this.headerRows}, contains only ${tableNode.table.body.length}`);
+ 		}
 
-		if (isPositiveInteger(headerRows)) {
-			this.headerRows = headerRows;
+		
+ 		const keepWithHeaderRows = tableNode.table.keepWithHeaderRows;
 
-			if (this.headerRows > tableNode.table.body.length) {
-				throw new Error(`Too few rows in the table. Property headerRows requires at least ${this.headerRows}, contains only ${tableNode.table.body.length}`);
-			}
+ 		if (isPositiveInteger(keepWithHeaderRows)) {
+ 			this.rowsWithoutPageBreak += keepWithHeaderRows;
+ 		}
+ 	}
 
-			this.rowsWithoutPageBreak = this.headerRows;
+	
+ 	if (this.rowsWithoutPageBreak || this.dontBreakRows) {
+ 		writer.beginUnbreakableBlock();
+ 		// Draw the top border of the table
+ 		this.drawHorizontalLine(0, writer);
+ 		if (this.rowsWithoutPageBreak && this.dontBreakRows) {
+ 			// We just increase the value of transactionLevel
+ 			writer.beginUnbreakableBlock();
+ 		}
+ 	}
 
-			const keepWithHeaderRows = tableNode.table.keepWithHeaderRows;
-
-			if (isPositiveInteger(keepWithHeaderRows)) {
-				this.rowsWithoutPageBreak += keepWithHeaderRows;
-			}
-		}
-
-		this.dontBreakRows = tableNode.table.dontBreakRows || false;
-
-		if (this.rowsWithoutPageBreak || this.dontBreakRows) {
-			writer.beginUnbreakableBlock();
-			// Draw the top border of the table
-			this.drawHorizontalLine(0, writer);
-			if (this.rowsWithoutPageBreak && this.dontBreakRows) {
-				// We just increase the value of transactionLevel
-				writer.beginUnbreakableBlock();
-			}
-		}
-
-		// update the border properties of all cells before drawing any lines
-		prepareCellBorders(this.tableNode.table.body);
-	}
+ 	// update the border properties of all cells before drawing any lines
+ 	prepareCellBorders(this.tableNode.table.body);
+ }
 
 	onRowBreak(rowIndex, writer) {
 		return () => {
