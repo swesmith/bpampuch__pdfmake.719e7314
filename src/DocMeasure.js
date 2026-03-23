@@ -237,79 +237,74 @@ class DocMeasure {
 		return this.textInlines.sizeOfText('9. ', this.styleStack);
 	}
 
-	buildUnorderedMarker(styleStack, gapSize, type) {
-		function buildDisc(gapSize, color) {
-			// TODO: ascender-based calculations
-			let radius = gapSize.fontSize / 6;
-			return {
-				canvas: [{
-					x: radius,
-					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - gapSize.fontSize / 3,
-					r1: radius,
-					r2: radius,
-					type: 'ellipse',
-					color: color
-				}]
-			};
-		}
+ buildUnorderedMarker(styleStack, gapSize, type) {
+ 	function buildDisc(gapSize, color) {
+ 		// TODO: ascender-based calculations
+ 		let radius = gapSize.fontSize / 6;
+ 		return {
+ 			canvas: [{
+ 				x: radius,
+ 				y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - gapSize.fontSize / 3,
+ 				r1: radius,
+ 				r2: radius,
+ 				type: 'ellipse',
+ 				color: color
+ 			}]
+ 		};
+ 	}
 
-		function buildSquare(gapSize, color) {
-			// TODO: ascender-based calculations
-			let size = gapSize.fontSize / 3;
-			return {
-				canvas: [{
-					x: 0,
-					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - (gapSize.fontSize / 3) - (size / 2),
-					h: size,
-					w: size,
-					type: 'rect',
-					color: color
-				}]
-			};
-		}
+ 	function buildSquare(gapSize, color) {
+ 		// TODO: ascender-based calculations
+ 		let size = gapSize.fontSize / 3;
+ 		return {
+ 			canvas: [{
+ 				x: 0,
+ 				y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - (gapSize.fontSize / 3) - (size / 2),
+ 				h: size,
+ 				w: size,
+ 				type: 'rect',
+ 				color: color
+ 			}]
+ 		};
+ 	}
 
-		function buildCircle(gapSize, color) {
-			// TODO: ascender-based calculations
-			let radius = gapSize.fontSize / 6;
-			return {
-				canvas: [{
-					x: radius,
-					y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - gapSize.fontSize / 3,
-					r1: radius,
-					r2: radius,
-					type: 'ellipse',
-					lineColor: color
-				}]
-			};
-		}
+ 	function buildCircle(gapSize, color) {
+ 		// TODO: ascender-based calculations
+ 		let radius = gapSize.fontSize / 6;
+ 		return {
+ 			canvas: [{
+ 				x: radius,
+ 				y: (gapSize.height / gapSize.lineHeight) + gapSize.descender - gapSize.fontSize / 3,
+ 				r1: radius,
+ 				r2: radius,
+ 				type: 'ellipse',
+ 				lineColor: color
+ 			}]
+ 		};
+ 	}
 
-		let marker;
-		let color = styleStack.getProperty('markerColor') || styleStack.getProperty('color') || 'black';
+ 	let marker;
+ 	let color = styleStack.getProperty('markerColor') || styleStack.getProperty('color') || 'black';
 
-		switch (type) {
-			case 'circle':
-				marker = buildCircle(gapSize, color);
-				break;
+ 	switch (type) {
+ 		case 'circle':
+ 						break;
 
-			case 'square':
-				marker = buildSquare(gapSize, color);
-				break;
+ 		case 'square':
+ 			marker = buildSquare(gapSize, color);
+ 			break;
 
-			case 'none':
-				marker = {};
-				break;
+ 		case 'none':
+ 						break;
 
-			case 'disc':
-			default:
-				marker = buildDisc(gapSize, color);
-				break;
-		}
+ 		case 'disc':
+ 		default:
+ 			marker = buildDisc(gapSize, color);
+ 			break;
+ 	}
 
-		marker._minWidth = marker._maxWidth = gapSize.width;
-		marker._minHeight = marker._maxHeight = gapSize.height;
-
-		return marker;
-	}
+ 	ker;
+ }
 
 	buildOrderedMarker(counter, styleStack, type, separator) {
 		function prepareAlpha(counter) {
