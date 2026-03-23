@@ -13,21 +13,20 @@ class Line {
 	/**
 	 * @param {object} inline
 	 */
-	addInline(inline) {
-		if (this.inlines.length === 0) {
-			this.leadingCut = inline.leadingCut || 0;
-		}
-		this.trailingCut = inline.trailingCut || 0;
+ addInline(inline) {
+ 	if (this.inlines.length === 0) {
+ 			}
+ 	this.trailingCut = inline.trailingCut || 0;
 
-		inline.x = this.inlineWidths - this.leadingCut;
+ 	inline.x = this.inlineWidths - this.leadingCut;
 
-		this.inlines.push(inline);
-		this.inlineWidths += inline.width;
+ 	this.inlines.push(inline);
+ 	this.inlineWidths += inline.width;
 
-		if (inline.lineEnd) {
-			this.newLineForced = true;
-		}
-	}
+ 	if (inline.lineEnd) {
+ 		this.newLineForced = true;
+ 	}
+ }
 
 	/**
 	 * @returns {number}
