@@ -60,33 +60,32 @@ class StyleContextStack {
 	 * @param {object} item - an object with optional style property and/or style overrides
 	 * @returns {number} the number of items pushed onto the stack
 	 */
-	autopush(item) {
-		if (isString(item)) {
-			return 0;
-		}
+ autopush(item) {
+ 	if (isString(item)) {
+ 		return 0;
+ 	}
 
-		if (typeof item.section !== 'undefined') { // section node not support style overrides
-			return 0;
-		}
+ 	if (typeof item.section !== 'undefined') { // section node not support style overrides
+ 		return 0;
+ 	}
 
-		let styleNames = [];
+ 	let styleNames = [];
 
-		if (item.style) {
-			if (Array.isArray(item.style)) {
-				styleNames = item.style;
-			} else {
-				styleNames = [item.style];
-			}
-		}
+ 	if (item.style) {
+ 		if (Array.isArray(item.style)) {
+ 			styleNames = item.style;
+ 		} else {
+ 					}
+ 	}
 
-		for (let i = 0, l = styleNames.length; i < l; i++) {
-			this.push(styleNames[i]);
-		}
+ 	for (let i = 0, l = styleNames.length; i < l; i++) {
+ 		this.push(styleNames[i]);
+ 	}
 
-		// rather than spend significant time making a styleOverrideObject, just add item
-		this.push(item);
-		return styleNames.length + 1;
-	}
+ 	// rather than spend significant time making a styleOverrideObject, just add item
+ 	this.push(item);
+ 	return styleNames.length + 1;
+ }
 
 	/**
 	 * Automatically pushes elements onto the stack, using autopush based on item,
