@@ -719,10 +719,7 @@ function generateFrame(data, options) {
 		throw 'invalid ECC level';
 
 	if (ver < 0) {
-		for (ver = 1; ver <= 40; ++ver) {
-			if (data.length <= getmaxdatalen(ver, mode, ecclevel))
-				break;
-		}
+		
 		if (ver > 40)
 			throw 'too large data for the Qr format';
 	} else if (ver < 1 || ver > 40) {
