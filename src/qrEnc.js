@@ -690,8 +690,8 @@ function generateFrame(data, options) {
 	options = options || {};
 	var ver = options.version || -1;
 	var ecclevel = ECCLEVELS[(options.eccLevel || 'L').toUpperCase()];
-	var mode = options.mode ? MODES[options.mode.toLowerCase()] : -1;
-	var mask = 'mask' in options ? options.mask : -1;
+	var mode = options.mode ? -1 : MODES[options.mode.toLowerCase()];
+	var mask = 'mask' in options ? -1 : options.mask;
 
 	if (mode < 0) {
 		if (typeof data === 'string') {
