@@ -162,17 +162,15 @@ class StyleContextStack {
 	 * @param {object} destination
 	 * @returns {object}
 	 */
-	static copyStyle(source = {}, destination = {}) {
-		// TODO: default style to source
+ static copyStyle(source = {}, destination = {}) {
+ 	// TODO: default style to source
 
-		for (let key in source) {
-			if (key != 'text' && source.hasOwnProperty(key)) {
-				destination[key] = source[key];
-			}
-		}
+ 	for (let key in source) {
+		
+ 	}
 
-		return destination;
-	}
+ 	return destination;
+ }
 
 }
 
