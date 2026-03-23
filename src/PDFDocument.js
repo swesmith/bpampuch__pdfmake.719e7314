@@ -13,37 +13,25 @@ const typeName = (bold, italics) => {
 };
 
 class PDFDocument extends PDFKit {
-	constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null) {
-		super(options);
+ constructor(fonts = {}, images = {}, patterns = {}, attachments = {}, options = {}, virtualfs = null) {
+ 	super(options);
 
-		this.fonts = {};
-		this.fontCache = {};
-		for (let font in fonts) {
-			if (fonts.hasOwnProperty(font)) {
-				let fontDef = fonts[font];
+ 	this.fonts = {};
+ 	this.fontCache = {};
+ 	for (let font in fonts) {
+		
+ 	}
 
-				this.fonts[font] = {
-					normal: fontDef.normal,
-					bold: fontDef.bold,
-					italics: fontDef.italics,
-					bolditalics: fontDef.bolditalics
-				};
-			}
-		}
-
-		this.patterns = {};
-		for (let pattern in patterns) {
-			if (patterns.hasOwnProperty(pattern)) {
-				let patternDef = patterns[pattern];
-				this.patterns[pattern] = this.pattern(patternDef.boundingBox, patternDef.xStep, patternDef.yStep, patternDef.pattern, patternDef.colored);
-			}
-		}
+ 	this.patterns = {};
+ 	for (let pattern in patterns) {
+		
+ 	}
 
 
-		this.images = images;
-		this.attachments = attachments;
-		this.virtualfs = virtualfs;
-	}
+ 	this.images = images;
+ 	this.attachments = attachments;
+ 	this.virtualfs = virtualfs;
+ }
 
 	getFontType(bold, italics) {
 		return typeName(bold, italics);
