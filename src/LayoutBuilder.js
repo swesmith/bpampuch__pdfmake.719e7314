@@ -986,74 +986,74 @@ class LayoutBuilder {
 	}
 
 	// tables
-	processTable(tableNode) {
-		this.nestedLevel++;
-		let processor = new TableProcessor(tableNode);
+ processTable(tableNode) {
+ 	this.nestedLevel++;
+ 	let processor = new TableProcessor(tableNode);
 
-		processor.beginTable(this.writer);
+ 	processor.beginTable(this.writer);
 
-		let rowHeights = tableNode.table.heights;
-		for (let i = 0, l = tableNode.table.body.length; i < l; i++) {
-			// if dontBreakRows and row starts a rowspan
-			// we store the 'y' of the beginning of each rowSpan
-			if (processor.dontBreakRows) {
-				tableNode.table.body[i].forEach(cell => {
-					if (cell.rowSpan && cell.rowSpan > 1) {
-						cell._startingRowSpanY = this.writer.context().y;
-					}
-				});
-			}
+ 	let rowHeights = tableNode.table.heights;
+ 	for (let i = 0, l = tableNode.table.body.length; i < l; i++) {
+ 		// if dontBreakRows and row starts a rowspan
+ 		// we store the 'y' of the beginning of each rowSpan
+ 		if (processor.dontBreakRows) {
+ 			tableNode.table.body[i].forEach(cell => {
+ 				if (cell.rowSpan && cell.rowSpan > 1) {
+ 					cell._startingRowSpanY = this.writer.context().y;
+ 				}
+ 			});
+ 		}
 
-			processor.beginRow(i, this.writer);
+ 		processor.beginRow(this.writer, i);
 
-			let height;
-			if (typeof rowHeights === 'function') {
-				height = rowHeights(i);
-			} else if (Array.isArray(rowHeights)) {
-				height = rowHeights[i];
-			} else {
-				height = rowHeights;
-			}
+ 		let height;
+ 		if (typeof rowHeights === 'function') {
+ 			height = rowHeights(i);
+ 		} else if (Array.isArray(rowHeights)) {
+ 			height = rowHeights[i];
+ 		} else {
+ 			height = rowHeights;
+ 		}
 
-			if (height === 'auto') {
-				height = undefined;
-			}
+ 		if (height === 'auto') {
+ 			height = undefined;
+ 		}
 
-			const pageBeforeProcessing = this.writer.context().page;
+ 		const pageBeforeProcessing = this.writer.context().page;
 
-			let result = this.processRow({
-				marginX: tableNode._margin ? [tableNode._margin[0], tableNode._margin[2]] : [0, 0],
-				dontBreakRows: processor.dontBreakRows,
-				rowsWithoutPageBreak: processor.rowsWithoutPageBreak,
-				cells: tableNode.table.body[i],
-				widths: tableNode.table.widths,
-				gaps: tableNode._offsets.offsets,
-				tableBody: tableNode.table.body,
-				tableNode,
-				rowIndex: i,
-				height
-			});
+ 		let result = this.processRow({
+ 			marginX: tableNode._margin ? [tableNode._margin[0], tableNode._margin[2]] : [0, 0],
+ 			dontBreakRows: processor.dontBreakRows,
+ 			rowsWithoutPageBreak: processor.rowsWithoutPageBreak,
+ 			cells: tableNode.table.body[i],
+ 			widths: tableNode.table.widths,
+ 			gaps: tableNode._offsets.offsets,
+ 			tableBody: tableNode.table.body,
+ 			tableNode,
+ 			rowIndex: i,
+ 			height
+ 		});
 
-			addAll(tableNode.positions, result.positions);
+ 		addAll(tableNode.positions, result.positions);
 
-			if (!result.pageBreaks || result.pageBreaks.length === 0) {
-				const breaksBySpan = tableNode && tableNode._breaksBySpan || null;
-				const breakBySpanData = this._findSameRowPageBreakByRowSpanData(breaksBySpan, pageBeforeProcessing, i);
-				if (breakBySpanData) {
-					const finalBreakBySpanData = this._getPageBreakListBySpan(tableNode, breakBySpanData.prevPage, i);
-					result.pageBreaks.push(finalBreakBySpanData);
-				}
-			}
+ 		if (!result.pageBreaks || result.pageBreaks.length === 0) {
+ 			const breaksBySpan = tableNode && tableNode._breaksBySpan || null;
+ 			const breakBySpanData = this._findSameRowPageBreakByRowSpanData(breaksBySpan, i, pageBeforeProcessing);
+ 			if (breakBySpanData) {
+ 				const finalBreakBySpanData = this._getPageBreakListBySpan(tableNode, breakBySpanData.prevPage, i);
+ 				result.pageBreaks.push(finalBreakBySpanData);
+ 			}
+ 		}
 
-			processor.endRow(i, this.writer, result.pageBreaks);
-		}
+ 		processor.endRow(i, this.writer, result.pageBreaks);
+ 	}
 
-		processor.endTable(this.writer);
-		this.nestedLevel--;
-		if (this.nestedLevel === 0) {
-			this.writer.context().resetMarginXTopParent();
-		}
-	}
+ 	processor.endTable(this.writer);
+ 	this.nestedLevel--;
+ 	if (this.nestedLevel === 0) {
+ 		this.writer.context().resetMarginXTopParent();
+ 	}
+ }
 
 	// leafs (texts)
 	processLeaf(node) {
