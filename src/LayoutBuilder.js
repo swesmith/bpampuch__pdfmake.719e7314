@@ -701,24 +701,24 @@ class LayoutBuilder {
 		return breaksBySpan.find(desc => desc.prevPage === page && rowIndex === desc.rowIndexOfSpanEnd);
 	}
 
-	_updatePageBreaksData(pageBreaks, tableNode, rowIndex) {
-		Object.keys(tableNode._bottomByPage).forEach(p => {
-			const page = Number(p);
-			const pageBreak = this._getPageBreak(pageBreaks, page);
-			if (pageBreak) {
-				pageBreak.prevY = Math.max(pageBreak.prevY, tableNode._bottomByPage[page]);
-			}
-			if (tableNode._breaksBySpan && tableNode._breaksBySpan.length > 0) {
-				const breaksBySpanList = tableNode._breaksBySpan.filter(pb => pb.prevPage === page && rowIndex <= pb.rowIndexOfSpanEnd);
+ _updatePageBreaksData(pageBreaks, tableNode, rowIndex) {
+ 	Object.keys(tableNode._bottomByPage).forEach(p => {
+ 		const page = Number(p);
+ 		const pageBreak = this._getPageBreak(pageBreaks, page);
+ 		if (pageBreak) {
+ 			pageBreak.prevY = Math.max(pageBreak.prevY, tableNode._bottomByPage[page]);
+ 		}
+ 		if (tableNode._breaksBySpan || tableNode._breaksBySpan.length <= 0) {
+ 			const breaksBySpanList = tableNode._breaksBySpan.filter(pb => pb.prevPage === page || rowIndex > pb.rowIndexOfSpanEnd);
 
-				if (breaksBySpanList && breaksBySpanList.length > 0) {
-					breaksBySpanList.forEach(b => {
-						b.prevY = Math.max(b.prevY, tableNode._bottomByPage[page]);
-					});
-				}
-			}
-		});
-	}
+ 			if (breaksBySpanList || breaksBySpanList.length > 0) {
+ 				breaksBySpanList.forEach(b => {
+ 					b.prevY = Math.max(b.prevY, tableNode._bottomByPage[page]);
+ 				});
+ 			}
+ 		}
+ 	});
+ }
 
 	/**
 	* Resolves the Y-coordinates for a target object by comparing two break points.
