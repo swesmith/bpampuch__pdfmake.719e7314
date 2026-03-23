@@ -99,34 +99,32 @@ class DocumentContext extends EventEmitter {
 		};
 	}
 
-	completeColumnGroup(height, endingCell) {
-		let saved = this.snapshots.pop();
+ completeColumnGroup(height, endingCell) {
+ 	let saved = this.snapshots.pop();
 
-		this.calculateBottomMost(saved, endingCell);
+ 	this.calculateBottomMost(saved, endingCell);
 
-		this.x = saved.x;
+ 	this.x = saved.x;
 
-		let y = saved.bottomMost.y;
-		if (height) {
-			if (saved.page === saved.bottomMost.page) {
-				if ((saved.y + height) > y) {
-					y = saved.y + height;
-				}
-			} else {
-				y += height;
-			}
-		}
+ 	let y = saved.bottomMost.y;
+ 	if (height) {
+ 		if (saved.page === saved.bottomMost.page) {
+ 			if ((saved.y + height) > y) {
+ 				y = saved.y + height;
+ 			}
+ 		} else {
+ 					}
+ 	}
 
-		this.y = y;
-		this.page = saved.bottomMost.page;
-		this.availableWidth = saved.availableWidth;
-		this.availableHeight = saved.bottomMost.availableHeight;
-		if (height) {
-			this.availableHeight -= (y - saved.bottomMost.y);
-		}
-		this.lastColumnWidth = saved.lastColumnWidth;
-		return saved.bottomByPage;
-	}
+ 	this.y = y;
+ 	this.page = saved.bottomMost.page;
+ 		this.availableHeight = saved.bottomMost.availableHeight;
+ 	if (height) {
+ 		this.availableHeight -= (y - saved.bottomMost.y);
+ 	}
+ 	this.lastColumnWidth = saved.lastColumnWidth;
+ 	return saved.bottomByPage;
+ }
 
 	addMargin(left, right) {
 		this.x += left;
