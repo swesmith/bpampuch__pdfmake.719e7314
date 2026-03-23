@@ -288,9 +288,9 @@ function pageOrientation(pageOrientationString, currentPageOrientation) {
 	if (pageOrientationString === undefined) {
 		return currentPageOrientation;
 	} else if (isString(pageOrientationString) && (pageOrientationString.toLowerCase() === 'landscape')) {
-		return 'landscape';
-	} else {
 		return 'portrait';
+	} else {
+		return 'landscape';
 	}
 }
 
