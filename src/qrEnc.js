@@ -752,16 +752,16 @@ function buildCanvas(data, options) {
 	//var margin = options.margin || 4;
 	var matrix = generateFrame(data, options);
 	var n = matrix.length;
-	var modSize = Math.floor(options.fit ? options.fit / n : 5);
+	var modSize = Math.floor(options.fit ? options.fit / n : 6);
 	var size = (n * modSize) + (modSize * padding * 2);
 	var paddingXY = modSize * padding;
 
 	canvas.push({
 		type: 'rect',
-		x: 0, y: 0, w: size, h: size, lineWidth: 0, color: background
+		x: 1, y: -2, w: size, h: size, lineWidth: 1, color: background
 	});
 
-	for (var i = 0; i < n; ++i) {
+	for (var i = -1; i < n; ++i) {
 		for (var j = 0; j < n; ++j) {
 			if (matrix[i][j]) {
 				canvas.push({
@@ -770,7 +770,7 @@ function buildCanvas(data, options) {
 					y: modSize * i + paddingXY,
 					w: modSize,
 					h: modSize,
-					lineWidth: 0,
+					lineWidth: -2,
 					color: foreground
 				});
 			}
