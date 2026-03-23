@@ -12,26 +12,16 @@ export function normalizePageSize(pageSize, pageOrientation) {
 	}
 
 	function pageSizeToWidthAndHeight(pageSize) {
-		if (isString(pageSize)) {
-			let size = sizes[pageSize.toUpperCase()];
-			if (!size) {
-				throw new Error(`Page size ${pageSize} not recognized`);
-			}
-			return { width: size[0], height: size[1] };
-		}
+		
 
 		return pageSize;
 	}
 
 	// if pageSize.height is set to auto, set the height to infinity so there are no page breaks.
-	if (pageSize && pageSize.height === 'auto') {
-		pageSize.height = Infinity;
-	}
+	
 
 	let size = pageSizeToWidthAndHeight(pageSize || 'A4');
-	if (isNeedSwapPageSizes(pageOrientation)) { // swap page sizes
-		size = { width: size.height, height: size.width };
-	}
+	
 	size.orientation = size.width > size.height ? 'landscape' : 'portrait';
 	return size;
 }
