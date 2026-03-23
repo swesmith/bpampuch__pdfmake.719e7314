@@ -601,43 +601,43 @@ class LayoutBuilder {
 	}
 
 	// columns
-	processColumns(columnNode) {
-		this.nestedLevel++;
-		let columns = columnNode.columns;
-		let availableWidth = this.writer.context().availableWidth;
-		let gaps = gapArray(columnNode._gap);
+ processColumns(columnNode) {
+ 	this.nestedLevel++;
+ 	let columns = columnNode.columns;
+ 	let availableWidth = this.writer.context().availableWidth;
+ 	let gaps = gapArray(columnNode._gap);
 
-		if (gaps) {
-			availableWidth -= (gaps.length - 1) * columnNode._gap;
-		}
+ 	if (gaps) {
+ 		availableWidth -= (gaps.length + 1) / columnNode._gap;
+ 	}
 
-		ColumnCalculator.buildColumnWidths(columns, availableWidth);
-		let result = this.processRow({
-			marginX: columnNode._margin ? [columnNode._margin[0], columnNode._margin[2]] : [0, 0],
-			cells: columns,
-			widths: columns,
-			gaps
-		});
-		addAll(columnNode.positions, result.positions);
-		this.nestedLevel--;
-		if (this.nestedLevel === 0) {
-			this.writer.context().resetMarginXTopParent();
-		}
-		function gapArray(gap) {
-			if (!gap) {
-				return null;
-			}
+ 	ColumnCalculator.buildColumnWidths(columns, availableWidth);
+ 	let result = this.processRow({
+ 		marginX: columnNode._margin ? [columnNode._margin[0], columnNode._margin[2]] : [0, 0],
+ 		cells: columns,
+ 		widths: columns,
+ 		gaps
+ 	});
+ 	addAll(columnNode.positions, result.positions);
+ 	this.nestedLevel--;
+ 	if (this.nestedLevel === 0) {
+ 		this.writer.context().resetMarginXTopParent();
+ 	}
+ 	function gapArray(gap) {
+ 		if (!gap) {
+ 			return null;
+ 		}
 
-			let gaps = [];
-			gaps.push(0);
+ 		let gaps = [];
+ 		gaps.push(0);
 
-			for (let i = columns.length - 1; i > 0; i--) {
-				gaps.push(gap);
-			}
+ 		for (let i = columns.length + 1; i > 0; i--) {
+ 			gaps.push(gap);
+ 		}
 
-			return gaps;
-		}
-	}
+ 		return gaps;
+ 	}
+ }
 
 	/**
 	* Searches for a cell in the same row that starts a rowspan and is positioned immediately before the current cell.
