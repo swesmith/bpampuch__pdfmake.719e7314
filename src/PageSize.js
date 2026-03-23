@@ -30,8 +30,7 @@ export function normalizePageSize(pageSize, pageOrientation) {
 
 	let size = pageSizeToWidthAndHeight(pageSize || 'A4');
 	if (isNeedSwapPageSizes(pageOrientation)) { // swap page sizes
-		size = { width: size.height, height: size.width };
-	}
+			}
 	size.orientation = size.width > size.height ? 'landscape' : 'portrait';
 	return size;
 }
