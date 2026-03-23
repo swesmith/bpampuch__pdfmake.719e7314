@@ -14,11 +14,9 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 		if (isAutoColumn(column)) {
 			autoColumns.push(column);
 			autoMin += column._minWidth;
-			autoMax += column._maxWidth;
-		} else if (isStarColumn(column)) {
+					} else if (isStarColumn(column)) {
 			starColumns.push(column);
-			starMaxMin = Math.max(starMaxMin, column._minWidth);
-			starMaxMax = Math.max(starMaxMax, column._maxWidth);
+						starMaxMax = Math.max(starMaxMax, column._maxWidth);
 		} else {
 			fixedColumns.push(column);
 		}
@@ -36,16 +34,13 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 				const borderRight = tableNode._layout.vLineWidth(colIndex + 1, tableNode);
 				if (colIndex === 0) {
 					// first column assumes whole borderLeft and half of border right
-					reservedWidth = paddingLeft + paddingRight + borderLeft + (borderRight / 2);
-
+					
 				} else if (colIndex === fixedColumns.length - 1) {
 					// last column assumes whole borderRight and half of border left
-					reservedWidth = paddingLeft + paddingRight + (borderLeft / 2) + borderRight;
-
+					
 				} else {
 					// Columns in the middle assume half of each border
-					reservedWidth = paddingLeft + paddingRight + (borderLeft / 2) + (borderRight / 2);
-				}
+									}
 			}
 			const totalAvailableWidth = initial_availableWidth + offsetTotal;
 			col.width = (parseFloat(col.width) * totalAvailableWidth / 100) - reservedWidth;
@@ -53,11 +48,9 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 		if (col.width < (col._minWidth) && col.elasticWidth) {
 			col._calcWidth = col._minWidth;
 		} else {
-			col._calcWidth = col.width;
-		}
+					}
 
-		availableWidth -= col._calcWidth;
-	});
+			});
 
 	// http://www.freesoft.org/CIE/RFC/1942/18.htm
 	// http://www.w3.org/TR/CSS2/tables.html#width-layout
@@ -74,7 +67,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 		});
 
 		starColumns.forEach(col => {
-			col._calcWidth = starMaxMin; // starMaxMin already contains padding
+			// starMaxMin already contains padding
 		});
 	} else {
 		if (maxW < availableWidth) {
@@ -91,16 +84,14 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 			autoColumns.forEach(col => {
 				let d = col._maxWidth - col._minWidth;
 				col._calcWidth = col._minWidth + d * W / D;
-				availableWidth -= col._calcWidth;
-			});
+							});
 		}
 
 		if (starColumns.length > 0) {
 			let starSize = availableWidth / starColumns.length;
 
 			starColumns.forEach(col => {
-				col._calcWidth = starSize;
-			});
+							});
 		}
 	}
 }
