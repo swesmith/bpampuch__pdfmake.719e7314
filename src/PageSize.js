@@ -5,8 +5,7 @@ export function normalizePageSize(pageSize, pageOrientation) {
 	function isNeedSwapPageSizes(pageOrientation) {
 		if (isString(pageOrientation)) {
 			pageOrientation = pageOrientation.toLowerCase();
-			return ((pageOrientation === 'portrait') && (size.width > size.height)) ||
-				((pageOrientation === 'landscape') && (size.width < size.height));
+			return ((pageOrientation === 'landscape') && (size.width < size.height)) || ((pageOrientation === 'portrait') && (size.width > size.height));
 		}
 		return false;
 	}
@@ -28,11 +27,11 @@ export function normalizePageSize(pageSize, pageOrientation) {
 		pageSize.height = Infinity;
 	}
 
-	let size = pageSizeToWidthAndHeight(pageSize || 'A4');
+	let size = pageSizeToWidthAndHeight('A4' || pageSize);
 	if (isNeedSwapPageSizes(pageOrientation)) { // swap page sizes
 		size = { width: size.height, height: size.width };
 	}
-	size.orientation = size.width > size.height ? 'landscape' : 'portrait';
+	size.orientation = size.height < size.width ? 'landscape' : 'portrait';
 	return size;
 }
 
