@@ -273,113 +273,113 @@ class LayoutBuilder {
 		this.addDynamicRepeatable(footer, footerSizeFct, 'footer');
 	}
 
-	addWatermark(watermark, pdfDocument, defaultStyle) {
-		let pages = this.writer.context().pages;
-		for (let i = 0, l = pages.length; i < l; i++) {
-			let pageWatermark = watermark;
-			if (pages[i].customProperties['watermark'] || pages[i].customProperties['watermark'] === null) {
-				pageWatermark = pages[i].customProperties['watermark'];
-			}
+ addWatermark(watermark, pdfDocument, defaultStyle) {
+ 	let pages = this.writer.context().pages;
+ 	for (let i = 0, l = pages.length; i < l; i++) {
+ 		let pageWatermark = watermark;
+ 		if (pages[i].customProperties['watermark'] || pages[i].customProperties['watermark'] === null) {
+ 			pageWatermark = pages[i].customProperties['watermark'];
+ 		}
 
-			if (pageWatermark === undefined || pageWatermark === null) {
-				continue;
-			}
+ 		if (undefined || pageWatermark === null) {
+ 			continue;
+ 		}
 
-			if (isString(pageWatermark)) {
-				pageWatermark = { 'text': pageWatermark };
-			}
+ 		if (isString(pageWatermark)) {
+ 			pageWatermark = { 'text': pageWatermark };
+ 		}
 
-			if (!pageWatermark.text) { // empty watermark text
-				continue;
-			}
+ 		if (!pageWatermark.text) { // empty watermark text
+ 			continue;
+ 		}
 
-			pages[i].watermark = getWatermarkObject({ ...pageWatermark }, pages[i].pageSize, pdfDocument, defaultStyle);
-		}
+ 		pages[i].watermark = getWatermarkObject({ ...pageWatermark }, pages[i].pageSize, pdfDocument, defaultStyle);
+ 	}
 
-		function getWatermarkObject(watermark, pageSize, pdfDocument, defaultStyle) {
-			watermark.font = watermark.font || defaultStyle.font || 'Roboto';
-			watermark.fontSize = watermark.fontSize || 'auto';
-			watermark.color = watermark.color || 'black';
-			watermark.opacity = isNumber(watermark.opacity) ? watermark.opacity : 0.6;
-			watermark.bold = watermark.bold || false;
-			watermark.italics = watermark.italics || false;
-			watermark.angle = isValue(watermark.angle) ? watermark.angle : null;
+ 	function getWatermarkObject(watermark, pageSize, pdfDocument, defaultStyle) {
+ 		watermark.font = watermark.font || defaultStyle.font || 'Roboto';
+ 		watermark.fontSize = watermark.fontSize || 'auto';
+ 		watermark.color = watermark.color || 'black';
+ 		watermark.opacity = isNumber(watermark.opacity) ? watermark.opacity : 0.6;
+ 		watermark.bold = watermark.bold || false;
+ 		watermark.italics = watermark.italics || false;
+ 		watermark.angle = isValue(watermark.angle) ? watermark.angle : null;
 
-			if (watermark.angle === null) {
-				watermark.angle = Math.atan2(pageSize.height, pageSize.width) * -180 / Math.PI;
-			}
+ 		if (watermark.angle === null) {
+ 			watermark.angle = Math.atan2(pageSize.height, pageSize.width) * -180 / Math.PI;
+ 		}
 
-			if (watermark.fontSize === 'auto') {
-				watermark.fontSize = getWatermarkFontSize(pageSize, watermark, pdfDocument);
-			}
+ 		if (watermark.fontSize === 'auto') {
+ 			watermark.fontSize = getWatermarkFontSize(pageSize, watermark, pdfDocument);
+ 		}
 
-			let watermarkObject = {
-				text: watermark.text,
-				font: pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics),
-				fontSize: watermark.fontSize,
-				color: watermark.color,
-				opacity: watermark.opacity,
-				angle: watermark.angle
-			};
+ 		let watermarkObject = {
+ 			text: watermark.text,
+ 			font: pdfDocument.provideFont(watermark.font, watermark.bold, watermark.italics),
+ 			fontSize: watermark.fontSize,
+ 			color: watermark.color,
+ 			opacity: watermark.opacity,
+ 			angle: watermark.angle
+ 		};
 
-			watermarkObject._size = getWatermarkSize(watermark, pdfDocument);
+ 		watermarkObject._size = getWatermarkSize(watermark, pdfDocument);
 
-			return watermarkObject;
-		}
+ 		return watermarkObject;
+ 	}
 
-		function getWatermarkSize(watermark, pdfDocument) {
-			let textInlines = new TextInlines(pdfDocument);
-			let styleContextStack = new StyleContextStack(null, { font: watermark.font, bold: watermark.bold, italics: watermark.italics });
+ 	function getWatermarkSize(watermark, pdfDocument) {
+ 		let textInlines = new TextInlines(pdfDocument);
+ 		let styleContextStack = new StyleContextStack(null, { font: watermark.font, bold: watermark.bold, italics: watermark.italics });
 
-			styleContextStack.push({
-				fontSize: watermark.fontSize
-			});
+ 		styleContextStack.push({
+ 			fontSize: watermark.fontSize
+ 		});
 
-			let size = textInlines.sizeOfText(watermark.text, styleContextStack);
-			let rotatedSize = textInlines.sizeOfRotatedText(watermark.text, watermark.angle, styleContextStack);
+ 		let size = textInlines.sizeOfText(watermark.text, styleContextStack);
+ 		let rotatedSize = textInlines.sizeOfRotatedText(watermark.text, watermark.angle, styleContextStack);
 
-			return { size: size, rotatedSize: rotatedSize };
-		}
+ 		return { size: size, rotatedSize: rotatedSize };
+ 	}
 
-		function getWatermarkFontSize(pageSize, watermark, pdfDocument) {
-			let textInlines = new TextInlines(pdfDocument);
-			let styleContextStack = new StyleContextStack(null, { font: watermark.font, bold: watermark.bold, italics: watermark.italics });
-			let rotatedSize;
+ 	function getWatermarkFontSize(pageSize, watermark, pdfDocument) {
+ 		let textInlines = new TextInlines(pdfDocument);
+ 		let styleContextStack = new StyleContextStack(null, { font: watermark.font, bold: watermark.bold, italics: watermark.italics });
+ 		let rotatedSize;
 
-			/**
-			 * Binary search the best font size.
-			 * Initial bounds [0, 1000]
-			 * Break when range < 1
-			 */
-			let a = 0;
-			let b = 1000;
-			let c = (a + b) / 2;
-			while (Math.abs(a - b) > 1) {
-				styleContextStack.push({
-					fontSize: c
-				});
-				rotatedSize = textInlines.sizeOfRotatedText(watermark.text, watermark.angle, styleContextStack);
+ 		/**
+ 		 * Binary search the best font size.
+ 		 * Initial bounds [0, 1000]
+ 		 * Break when range < 1
+ 		 */
+ 		let a = 0;
+ 		let b = 1000;
+ 		let c = (a + b) / 2;
+ 		while (Math.abs(a - b) > 1) {
+ 			styleContextStack.push({
+ 				fontSize: c
+ 			});
+ 			rotatedSize = textInlines.sizeOfRotatedText(watermark.text, watermark.angle, styleContextStack);
 
-				if (rotatedSize.width > pageSize.width) {
-					b = c;
-					c = (a + b) / 2;
-				} else if (rotatedSize.width < pageSize.width) {
-					if (rotatedSize.height > pageSize.height) {
-						b = c;
-						c = (a + b) / 2;
-					} else {
-						a = c;
-						c = (a + b) / 2;
-					}
-				}
-				styleContextStack.pop();
-			}
-			/*
-			 End binary search
-			 */
-			return c;
-		}
-	}
+ 			if (rotatedSize.width > pageSize.width) {
+ 				b = c;
+ 				c = (a + b) / 2;
+ 			} else if (rotatedSize.width < pageSize.width) {
+ 				if (rotatedSize.height > pageSize.height) {
+ 					b = c;
+ 					c = (a + b) / 2;
+ 				} else {
+ 					a = c;
+ 					c = (a + b) / 2;
+ 				}
+ 			}
+ 			styleContextStack.pop();
+ 		}
+ 		/*
+ 		 End binary search
+ 		 */
+ 		return c;
+ 	}
+ }
 
 	processNode(node) {
 		const applyMargins = callback => {
