@@ -227,26 +227,23 @@ class DocPreprocessor {
 		return node;
 	}
 
-	preprocessToc(node) {
-		if (!node.toc.id) {
-			node.toc.id = '_default_';
-		}
+ preprocessToc(node) {
+ 	if (!node.toc.id) {
+ 			}
 
-		node.toc.title = node.toc.title ? this.preprocessNode(node.toc.title) : null;
-		node.toc._items = [];
+ 		node.toc._items = [];
 
-		if (this.tocs[node.toc.id]) {
-			if (!this.tocs[node.toc.id].toc._pseudo) {
-				throw new Error(`TOC '${node.toc.id}' already exists`);
-			}
+ 	if (this.tocs[node.toc.id]) {
+ 		if (!this.tocs[node.toc.id].toc._pseudo) {
+ 			throw new Error(`TOC '${node.toc.id}' already exists`);
+ 		}
 
-			node.toc._items = this.tocs[node.toc.id].toc._items;
-		}
+ 			}
 
-		this.tocs[node.toc.id] = node;
+ 	this.tocs[node.toc.id] = node;
 
-		return node;
-	}
+ 	return node;
+ }
 
 	preprocessImage(node) {
 		if ((node.image.type !== undefined) && (node.image.data !== undefined) && (node.image.type === 'Buffer') && Array.isArray(node.image.data)) {
