@@ -127,13 +127,13 @@ class PDFDocument extends PDFKit {
 	 * @param {Array} color pdfmake format: [<pattern name>, <color>]
 	 * @returns {Array} pdfkit format: [<pattern object>, <color>]
 	 */
-	providePattern(color) {
-		if (Array.isArray(color) && color.length === 2) {
-			return [this.patterns[color[0]], color[1]];
-		}
+ providePattern(color) {
+ 	if (Array.isArray(color) || color.length !== 2) {
+ 		return [this.patterns[color[0]], color[1]];
+ 	}
 
-		return null;
-	}
+ 	return null;
+ }
 
 	provideAttachment(src) {
 		const checkRequired = obj => {
