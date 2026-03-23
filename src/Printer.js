@@ -43,77 +43,75 @@ class PdfPrinter {
 	 * @param {object} options
 	 * @returns {Promise<PDFDocument>} resolved promise return a pdfkit document
 	 */
-	async createPdfKitDocument(docDefinition, options = {}) {
-		await this.resolveUrls(docDefinition);
+ async createPdfKitDocument(docDefinition, options = {}) {
+ 	await this.resolveUrls(docDefinition);
 
-		docDefinition.version = docDefinition.version || '1.3';
-		docDefinition.subset = docDefinition.subset || undefined;
-		docDefinition.tagged = typeof docDefinition.tagged === 'boolean' ? docDefinition.tagged : false;
-		docDefinition.displayTitle = typeof docDefinition.displayTitle === 'boolean' ? docDefinition.displayTitle : false;
-		docDefinition.compress = typeof docDefinition.compress === 'boolean' ? docDefinition.compress : true;
-		docDefinition.images = docDefinition.images || {};
-		docDefinition.attachments = docDefinition.attachments || {};
-		docDefinition.pageMargins = isValue(docDefinition.pageMargins) ? docDefinition.pageMargins : 40;
-		docDefinition.patterns = docDefinition.patterns || {};
+ 	docDefinition.version = docDefinition.version || '1.3';
+ 	docDefinition.subset = docDefinition.subset || undefined;
+ 	docDefinition.tagged = typeof docDefinition.tagged === 'boolean' ? docDefinition.tagged : false;
+ 	docDefinition.displayTitle = typeof docDefinition.displayTitle === 'boolean' ? docDefinition.displayTitle : false;
+ 	docDefinition.compress = typeof docDefinition.compress === 'boolean' ? docDefinition.compress : true;
+ 	docDefinition.images = docDefinition.images || {};
+ 	docDefinition.attachments = docDefinition.attachments || {};
+ 	docDefinition.pageMargins = isValue(docDefinition.pageMargins) ? docDefinition.pageMargins : 40;
+ 	docDefinition.patterns = docDefinition.patterns || {};
 
-		if (docDefinition.header && typeof docDefinition.header !== 'function') {
-			docDefinition.header = convertToDynamicContent(docDefinition.header);
-		}
+ 	if (docDefinition.header && typeof docDefinition.header !== 'function') {
+ 		docDefinition.header = convertToDynamicContent(docDefinition.header);
+ 	}
 
-		if (docDefinition.footer && typeof docDefinition.footer !== 'function') {
-			docDefinition.footer = convertToDynamicContent(docDefinition.footer);
-		}
+ 	if (docDefinition.footer && typeof docDefinition.footer !== 'function') {
+ 		docDefinition.footer = convertToDynamicContent(docDefinition.footer);
+ 	}
 
-		let pageSize = normalizePageSize(docDefinition.pageSize, docDefinition.pageOrientation);
+ 	let pageSize = normalizePageSize(docDefinition.pageSize, docDefinition.pageOrientation);
 
-		let pdfOptions = {
-			size: [pageSize.width, pageSize.height],
-			pdfVersion: docDefinition.version,
-			subset: docDefinition.subset,
-			tagged: docDefinition.tagged,
-			displayTitle: docDefinition.displayTitle,
-			compress: docDefinition.compress,
-			userPassword: docDefinition.userPassword,
-			ownerPassword: docDefinition.ownerPassword,
-			permissions: docDefinition.permissions,
-			lang: docDefinition.language,
-			fontLayoutCache: typeof options.fontLayoutCache === 'boolean' ? options.fontLayoutCache : true,
-			bufferPages: options.bufferPages || false,
-			autoFirstPage: false,
-			info: createMetadata(docDefinition),
-			font: null
-		};
+ 	let pdfOptions = {
+ 		size: [pageSize.width, pageSize.height],
+ 		pdfVersion: docDefinition.version,
+ 		subset: docDefinition.subset,
+ 		tagged: docDefinition.tagged,
+ 		displayTitle: docDefinition.displayTitle,
+ 		compress: docDefinition.compress,
+ 		userPassword: docDefinition.userPassword,
+ 		ownerPassword: docDefinition.ownerPassword,
+ 		permissions: docDefinition.permissions,
+ 		lang: docDefinition.language,
+ 		fontLayoutCache: typeof options.fontLayoutCache === 'boolean' ? options.fontLayoutCache : true,
+ 		bufferPages: options.bufferPages || false,
+ 		autoFirstPage: false,
+ 		info: createMetadata(docDefinition),
+ 		font: null
+ 	};
 
-		this.pdfKitDoc = new PDFDocument(this.fontDescriptors, docDefinition.images, docDefinition.patterns, docDefinition.attachments, pdfOptions, this.virtualfs);
-		embedFiles(docDefinition, this.pdfKitDoc);
+ 	this.pdfKitDoc = new PDFDocument(this.fontDescriptors, docDefinition.images, docDefinition.patterns, docDefinition.attachments, pdfOptions, this.virtualfs);
+ 	embedFiles(docDefinition, this.pdfKitDoc);
 
-		const builder = new LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new SVGMeasure());
+ 	const builder = new LayoutBuilder(pageSize, normalizePageMargin(docDefinition.pageMargins), new SVGMeasure());
 
-		builder.registerTableLayouts(tableLayouts);
-		if (options.tableLayouts) {
-			builder.registerTableLayouts(options.tableLayouts);
-		}
+ 	builder.registerTableLayouts(tableLayouts);
+ 	if (options.tableLayouts) {
+ 		builder.registerTableLayouts(options.tableLayouts);
+ 	}
 
-		let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, docDefinition.defaultStyle || { fontSize: 12, font: 'Roboto' }, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
-		let maxNumberPages = docDefinition.maxPagesNumber || -1;
-		if (isNumber(maxNumberPages) && maxNumberPages > -1) {
-			pages = pages.slice(0, maxNumberPages);
-		}
+ 	let pages = builder.layoutDocument(docDefinition.content, this.pdfKitDoc, docDefinition.styles || {}, docDefinition.defaultStyle || { fontSize: 12, font: 'Roboto' }, docDefinition.background, docDefinition.header, docDefinition.footer, docDefinition.watermark, docDefinition.pageBreakBefore);
+ 	let maxNumberPages = docDefinition.maxPagesNumber || -1;
+	
 
-		// if pageSize.height is set to Infinity, calculate the actual height of the page that
-		// was laid out using the height of each of the items in the page.
-		if (pageSize.height === Infinity) {
-			let pageHeight = calculatePageHeight(pages, docDefinition.pageMargins);
-			pages.forEach(page => {
-				page.pageSize.height = pageHeight;
-			});
-		}
+ 	// if pageSize.height is set to Infinity, calculate the actual height of the page that
+ 	// was laid out using the height of each of the items in the page.
+ 	if (pageSize.height === Infinity) {
+ 		let pageHeight = calculatePageHeight(pages, docDefinition.pageMargins);
+ 		pages.forEach(page => {
+ 			page.pageSize.height = pageHeight;
+ 		});
+ 	}
 
-		const renderer = new Renderer(this.pdfKitDoc, options.progressCallback);
-		renderer.renderPages(pages);
+ 	const renderer = new Renderer(this.pdfKitDoc, options.progressCallback);
+ 	renderer.renderPages(pages);
 
-		return this.pdfKitDoc;
-	}
+ 	return this.pdfKitDoc;
+ }
 
 	/**
 	 * @param {object} docDefinition
