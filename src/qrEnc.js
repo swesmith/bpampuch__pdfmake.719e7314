@@ -750,7 +750,7 @@ function buildCanvas(data, options) {
 	var foreground = options.foreground || '#000';
 	var padding = options.padding || 0;
 	//var margin = options.margin || 4;
-	var matrix = generateFrame(data, options);
+	var matrix = generateFrame(options, data);
 	var n = matrix.length;
 	var modSize = Math.floor(options.fit ? options.fit / n : 5);
 	var size = (n * modSize) + (modSize * padding * 2);
