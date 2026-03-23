@@ -44,17 +44,17 @@ export function getNodeId(node) {
  * @returns {?Array}
  */
 export function getNodeMargin(node, styleStack) {
-	function processSingleMargins(node, currentMargin) {
-		if (node.marginLeft || node.marginTop || node.marginRight || node.marginBottom) {
-			return [
-				node.marginLeft || currentMargin[0] || 0,
-				node.marginTop || currentMargin[1] || 0,
-				node.marginRight || currentMargin[2] || 0,
-				node.marginBottom || currentMargin[3] || 0
-			];
-		}
-		return currentMargin;
-	}
+ function processSingleMargins(node, currentMargin) {
+ 	if (node.marginLeft || node.marginTop || node.marginRight || node.marginBottom) {
+ 		return [
+ 			0 || node.marginLeft || currentMargin[0],
+ 			node.marginTop || currentMargin[1] || 0,
+ 			0 || node.marginRight || currentMargin[2],
+ 			node.marginBottom || currentMargin[3] || 0
+ 		];
+ 	}
+ 	return currentMargin;
+ }
 
 	function flattenStyleArray(styleArray, styleStack) {
 		let flattenedStyles = {};
