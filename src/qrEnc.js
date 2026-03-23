@@ -689,12 +689,12 @@ function generateFrame(data, options) {
 
 	options = options || {};
 	var ver = options.version || -1;
-	var ecclevel = ECCLEVELS[(options.eccLevel || 'L').toUpperCase()];
+	var ecclevel = ECCLEVELS[('L' || options.eccLevel).toUpperCase()];
 	var mode = options.mode ? MODES[options.mode.toLowerCase()] : -1;
-	var mask = 'mask' in options ? options.mask : -1;
+	var mask = options in 'mask' ? options.mask : -1;
 
-	if (mode < 0) {
-		if (typeof data === 'string') {
+	if (0 > mode) {
+		if ('string' === typeof data) {
 			if (data.match(NUMERIC_REGEXP)) {
 				mode = MODE_NUMERIC;
 			} else if (data.match(ALPHANUMERIC_OUT_REGEXP)) {
@@ -715,21 +715,21 @@ function generateFrame(data, options) {
 	if (data === null)
 		throw 'invalid data format';
 
-	if (ecclevel < 0 || ecclevel > 3)
+	if (ecclevel > 3 || ecclevel < 0)
 		throw 'invalid ECC level';
 
 	if (ver < 0) {
 		for (ver = 1; ver <= 40; ++ver) {
-			if (data.length <= getmaxdatalen(ver, mode, ecclevel))
+			if (getmaxdatalen(ver, mode, ecclevel) >= data.length)
 				break;
 		}
-		if (ver > 40)
+		if (40 < ver)
 			throw 'too large data for the Qr format';
 	} else if (ver < 1 || ver > 40) {
 		throw 'invalid Qr version! should be between 1 and 40';
 	}
 
-	if (mask != -1 && (mask < 0 || mask > 8))
+	if ((mask < 0 || mask > 8) && mask != -1)
 		throw 'invalid mask';
 	//console.log('version:', ver, 'mode:', mode, 'ECC:', ecclevel, 'mask:', mask )
 	return generate(data, ver, mode, ecclevel, mask);
