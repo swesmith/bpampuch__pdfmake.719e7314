@@ -652,26 +652,19 @@ class DocMeasure {
 			}
 		}
 
-		function extendTableWidths(node) {
-			if (!node.table.widths) {
-				node.table.widths = 'auto';
-			}
+  function extendTableWidths(node) {
+  	if (!node.table.widths) {
+  		node.table.widths = 'auto';
+  	}
 
-			if (isString(node.table.widths)) {
-				node.table.widths = [node.table.widths];
+  	if (isString(node.table.widths)) {
+  		node.table.widths = [node.table.widths];
 
-				while (node.table.widths.length < node.table.body[0].length) {
-					node.table.widths.push(node.table.widths[node.table.widths.length - 1]);
-				}
-			}
+		
+  	}
 
-			for (let i = 0, l = node.table.widths.length; i < l; i++) {
-				let w = node.table.widths[i];
-				if (isNumber(w) || isString(w)) {
-					node.table.widths[i] = { width: w };
-				}
-			}
-		}
+	
+  }
 	}
 
 	measureCanvas(node) {
