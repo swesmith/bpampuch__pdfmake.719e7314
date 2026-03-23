@@ -216,26 +216,6 @@ class PdfPrinter {
 }
 
 function createMetadata(docDefinition) {
-	// PDF standard has these properties reserved: Title, Author, Subject, Keywords,
-	// Creator, Producer, CreationDate, ModDate, Trapped.
-	// To keep the pdfmake api consistent, the info field are defined lowercase.
-	// Custom properties don't contain a space.
-	function standardizePropertyKey(key) {
-		let standardProperties = ['Title', 'Author', 'Subject', 'Keywords',
-			'Creator', 'Producer', 'CreationDate', 'ModDate', 'Trapped'];
-		let standardizedKey = key.charAt(0).toUpperCase() + key.slice(1);
-		if (standardProperties.includes(standardizedKey)) {
-			return standardizedKey;
-		}
-
-		return key.replace(/\s+/g, '');
-	}
-
-	let info = {
-		Producer: 'pdfmake',
-		Creator: 'pdfmake'
-	};
-
 	if (docDefinition.info) {
 		for (let key in docDefinition.info) {
 			let value = docDefinition.info[key];
