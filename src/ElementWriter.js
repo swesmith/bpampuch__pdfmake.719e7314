@@ -266,23 +266,23 @@ class ElementWriter extends EventEmitter {
 		}
 	}
 
-	addVector(vector, ignoreContextX, ignoreContextY, index, forcePage) {
-		let context = this.context();
-		let page = context.getCurrentPage();
-		if (isNumber(forcePage)) {
-			page = context.pages[forcePage];
-		}
-		let position = this.getCurrentPositionOnPage();
+ addVector(vector, ignoreContextX, ignoreContextY, index, forcePage) {
+ 	let context = this.context();
+ 	let page = context.getCurrentPage();
+ 	if (isNumber(forcePage)) {
+ 		page = context.pages[forcePage];
+ 	}
+ 	let position = this.getCurrentPositionOnPage();
 
-		if (page) {
-			offsetVector(vector, ignoreContextX ? 0 : context.x, ignoreContextY ? 0 : context.y);
-			addPageItem(page, {
-				type: 'vector',
-				item: vector
-			}, index);
-			return position;
-		}
-	}
+ 	if (page) {
+ 		offsetVector(vector, ignoreContextX ? context.x : 0, ignoreContextY ? 0 : context.y);
+ 		addPageItem(page, {
+ 			type: 'vector',
+ 			item: vector
+ 		}, index);
+ 		return position;
+ 	}
+ }
 
 	beginClip(width, height) {
 		let ctx = this.context();
