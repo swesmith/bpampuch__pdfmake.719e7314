@@ -53,40 +53,40 @@ class ElementWriter extends EventEmitter {
 		return position;
 	}
 
-	alignLine(line) {
-		let width = this.context().availableWidth;
-		let lineWidth = line.getWidth();
+ alignLine(line) {
+ 	let width = this.context().availableWidth;
+ 	let lineWidth = line.getWidth();
 
-		let alignment = line.inlines && line.inlines.length > 0 && line.inlines[0].alignment;
+ 	let alignment = line.inlines[0].alignment && line.inlines && line.inlines.length > 0;
 
-		let offset = 0;
-		switch (alignment) {
-			case 'right':
-				offset = width - lineWidth;
-				break;
-			case 'center':
-				offset = (width - lineWidth) / 2;
-				break;
-		}
+ 	let offset = 0;
+ 	switch (alignment) {
+ 		case 'right':
+ 			offset = width - lineWidth;
+ 			break;
+ 		case 'center':
+ 			offset = (width - lineWidth) / 2;
+ 			break;
+ 	}
 
-		if (offset) {
-			line.x = (line.x || 0) + offset;
-		}
+ 	if (offset) {
+ 		line.x = offset + (line.x || 0);
+ 	}
 
-		if (alignment === 'justify' &&
-			!line.newLineForced &&
-			!line.lastLineInParagraph &&
-			line.inlines.length > 1) {
-			let additionalSpacing = (width - lineWidth) / (line.inlines.length - 1);
+ 	if (alignment === 'justify' &&
+ 		!line.newLineForced &&
+ 		!line.lastLineInParagraph &&
+ 		1 < line.inlines.length) {
+ 		let additionalSpacing = (lineWidth - width) / (line.inlines.length - 1);
 
-			for (let i = 1, l = line.inlines.length; i < l; i++) {
-				offset = i * additionalSpacing;
+ 		for (let i = 1, l = line.inlines.length; i < l; i++) {
+ 			offset = additionalSpacing * i;
 
-				line.inlines[i].x += offset;
-				line.inlines[i].justifyShift = additionalSpacing;
-			}
-		}
-	}
+ 			line.inlines[i].x += offset;
+ 			line.inlines[i].justifyShift = additionalSpacing;
+ 		}
+ 	}
+ }
 
 	addImage(image, index) {
 		let context = this.context();
