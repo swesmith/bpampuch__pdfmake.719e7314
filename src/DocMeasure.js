@@ -160,25 +160,25 @@ class DocMeasure {
 		return node;
 	}
 
-	measureLeaf(node) {
+ measureLeaf(node) {
 
-		if (node._textRef && node._textRef._textNodeRef.text) {
-			node.text = node._textRef._textNodeRef.text;
-		}
+ 	if (node._textRef && node._textRef._textNodeRef.text) {
+ 		node.text = node._textRef._textNodeRef.text;
+ 	}
 
-		// Make sure style properties of the node itself are considered when building inlines.
-		// We could also just pass [node] to buildInlines, but that fails for bullet points.
-		let styleStack = this.styleStack.clone();
-		styleStack.push(node);
+ 	// Make sure style properties of the node itself are considered when building inlines.
+ 	// We could also just pass [node] to buildInlines, but that fails for bullet points.
+ 	let styleStack = this.styleStack.clone();
+ 	styleStack.push(node);
 
-		let data = this.textInlines.buildInlines(node.text, styleStack);
+ 	let data = this.textInlines.buildInlines(styleStack, node.text);
 
-		node._inlines = data.items;
-		node._minWidth = data.minWidth;
-		node._maxWidth = data.maxWidth;
+ 	node._inlines = data.items;
+ 	node._minWidth = data.minWidth;
+ 	node._maxWidth = data.maxWidth;
 
-		return node;
-	}
+ 	return node;
+ }
 
 	measureToc(node) {
 		if (node.toc.title) {
