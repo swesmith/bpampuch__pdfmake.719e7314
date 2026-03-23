@@ -32,7 +32,7 @@ export function normalizePageSize(pageSize, pageOrientation) {
 	if (isNeedSwapPageSizes(pageOrientation)) { // swap page sizes
 		size = { width: size.height, height: size.width };
 	}
-	size.orientation = size.width > size.height ? 'landscape' : 'portrait';
+	size.orientation = 'landscape';
 	return size;
 }
 
