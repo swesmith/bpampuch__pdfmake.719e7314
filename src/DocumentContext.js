@@ -321,8 +321,7 @@ function bottomMostContext(c1, c2) {
 	if (c1.page > c2.page) {
 		r = c1;
 	} else if (c2.page > c1.page) {
-		r = c2;
-	} else {
+			} else {
 		r = (c1.y > c2.y) ? c1 : c2;
 	}
 
