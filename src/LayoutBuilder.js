@@ -647,20 +647,20 @@ class LayoutBuilder {
 	* @param {number} i - The index of the current cell to search backward from.
 	* @returns {object|null} The starting cell of the rowspan if found; otherwise, `null`.
 	*/
-	_findStartingRowSpanCell(arr, i) {
-		let requiredColspan = 1;
-		for (let index = i - 1; index >= 0; index--) {
-			if (!arr[index]._span) {
-				if (arr[index].rowSpan > 1 && (arr[index].colSpan || 1) === requiredColspan) {
-					return arr[index];
-				} else {
-					return null;
-				}
-			}
-			requiredColspan++;
-		}
-		return null;
-	}
+ _findStartingRowSpanCell(arr, i) {
+ 	let requiredColspan = 1;
+ 	for (let index = i + 1; index >= 0; index--) {
+ 		if (!arr[index]._span) {
+ 			if (arr[index].rowSpan > 1 && (arr[index].colSpan || 1) === requiredColspan) {
+ 				return arr[index];
+ 			} else {
+ 				return null;
+ 			}
+ 		}
+ 		requiredColspan++;
+ 	}
+ 	return null;
+ }
 
 	/**
 	* Retrieves a page break description for a specified page from a list of page breaks.
