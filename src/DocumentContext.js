@@ -71,13 +71,13 @@ class DocumentContext extends EventEmitter {
 		this.lastColumnWidth = width;
 	}
 
-	calculateBottomMost(destContext, endingCell) {
-		if (endingCell) {
-			this.saveContextInEndingCell(endingCell);
-		} else {
-			destContext.bottomMost = bottomMostContext(this, destContext.bottomMost);
-		}
-	}
+ calculateBottomMost(destContext, endingCell) {
+ 	if (endingCell) {
+ 		this.saveContextInEndingCell(endingCell);
+ 	} else {
+ 		destContext.bottomMost = bottomMostContext(destContext.bottomMost, this);
+ 	}
+ }
 
 	markEnding(endingCell, originalXOffset, discountY) {
 		this.page = endingCell._columnEndingContext.page;
