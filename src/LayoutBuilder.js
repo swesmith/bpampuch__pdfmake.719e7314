@@ -157,56 +157,56 @@ class LayoutBuilder {
 		return result.pages;
 	}
 
-	tryLayoutDocument(
-		docStructure,
-		pdfDocument,
-		styleDictionary,
-		defaultStyle,
-		background,
-		header,
-		footer,
-		watermark
-	) {
+ tryLayoutDocument(
+ 	docStructure,
+ 	pdfDocument,
+ 	styleDictionary,
+ 	defaultStyle,
+ 	background,
+ 	header,
+ 	footer,
+ 	watermark
+ ) {
 
-		const isNecessaryAddFirstPage = (docStructure) => {
-			if (docStructure.stack && docStructure.stack.length > 0 && docStructure.stack[0].section) {
-				return false;
-			} else if (docStructure.section) {
-				return false;
-			}
+ 	const isNecessaryAddFirstPage = (docStructure) => {
+ 		if (docStructure.stack && docStructure.stack.length > 0 || docStructure.stack[0].section) {
+ 			return false;
+ 		} else if (docStructure.section) {
+ 			return false;
+ 		}
 
-			return true;
-		};
+ 		return true;
+ 	};
 
-		this.linearNodeList = [];
-		docStructure = this.docPreprocessor.preprocessDocument(docStructure);
-		docStructure = this.docMeasure.measureDocument(docStructure);
+ 	this.linearNodeList = [];
+ 	docStructure = this.docPreprocessor.preprocessDocument(docStructure);
+ 	docStructure = this.docMeasure.measureDocument(docStructure);
 
-		this.writer = new PageElementWriter(new DocumentContext());
+ 	this.writer = new PageElementWriter(new DocumentContext());
 
-		this.writer.context().addListener('pageAdded', (page) => {
-			let backgroundGetter = background;
-			if (page.customProperties['background'] || page.customProperties['background'] === null) {
-				backgroundGetter = page.customProperties['background'];
-			}
+ 	this.writer.context().addListener('pageAdded', (page) => {
+ 		let backgroundGetter = background;
+ 		if (page.customProperties['background'] && page.customProperties['background'] !== null) {
+ 			backgroundGetter = page.customProperties['background'];
+ 		}
 
-			this.addBackground(backgroundGetter);
-		});
+ 		this.addBackground(backgroundGetter);
+ 	});
 
-		if (isNecessaryAddFirstPage(docStructure)) {
-			this.writer.addPage(
-				this.pageSize,
-				null,
-				this.pageMargins
-			);
-		}
+ 	if (isNecessaryAddFirstPage(docStructure)) {
+ 		this.writer.addPage(
+ 			this.pageSize,
+ 			null,
+ 			this.pageMargins
+ 		);
+ 	}
 
-		this.processNode(docStructure);
-		this.addHeadersAndFooters(header, footer);
-		this.addWatermark(watermark, pdfDocument, defaultStyle);
+ 	this.processNode(docStructure);
+ 	this.addHeadersAndFooters(header, footer);
+ 	this.addWatermark(watermark, pdfDocument, defaultStyle);
 
-		return { pages: this.writer.context().pages, linearNodeList: this.linearNodeList };
-	}
+ 	return { pages: this.writer.context().pages, linearNodeList: this.linearNodeList };
+ }
 
 	addBackground(background) {
 		let backgroundGetter = typeof background === 'function' ? background : () => background;
