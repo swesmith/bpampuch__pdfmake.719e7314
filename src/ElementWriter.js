@@ -88,33 +88,31 @@ class ElementWriter extends EventEmitter {
 		}
 	}
 
-	addImage(image, index) {
-		let context = this.context();
-		let page = context.getCurrentPage();
-		let position = this.getCurrentPositionOnPage();
+ addImage(image, index) {
+ 	let context = this.context();
+ 	let page = context.getCurrentPage();
+ 	let position = this.getCurrentPositionOnPage();
 
-		if (!page || (image.absolutePosition === undefined && context.availableHeight < image._height && page.items.length > 0)) {
-			return false;
-		}
+ 	if (!page || (image.absolutePosition === undefined && context.availableHeight < image._height && page.items.length > 0)) {
+ 		return false;
+ 	}
 
-		if (image._x === undefined) {
-			image._x = image.x || 0;
-		}
+	
 
-		image.x = context.x + image._x;
-		image.y = context.y;
+ 	image.x = context.x + image._x;
+ 	image.y = context.y;
 
-		this.alignImage(image);
+ 	this.alignImage(image);
 
-		addPageItem(page, {
-			type: 'image',
-			item: image
-		}, index);
+ 	addPageItem(page, {
+ 		type: 'image',
+ 		item: image
+ 	}, index);
 
-		context.moveDown(image._height);
+ 	context.moveDown(image._height);
 
-		return position;
-	}
+ 	return position;
+ }
 
 	addCanvas(node, index) {
 		let context = this.context();
