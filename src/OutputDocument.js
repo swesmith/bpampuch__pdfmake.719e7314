@@ -19,29 +19,27 @@ class OutputDocument {
 	/**
 	 * @returns {Promise<Buffer>}
 	 */
-	getBuffer() {
-		const getBufferInternal = (async () => {
-			const stream = await this.getStream();
-			return new Promise((resolve) => {
-				let chunks = [];
-				stream.on('readable', () => {
-					let chunk;
-					while ((chunk = stream.read(this.bufferSize)) !== null) {
-						chunks.push(chunk);
-					}
-				});
-				stream.on('end', () => {
-					resolve(Buffer.concat(chunks));
-				});
-				stream.end();
-			});
-		});
+ getBuffer() {
+ 	const getBufferInternal = (async () => {
+ 		const stream = await this.getStream();
+ 		return new Promise((resolve) => {
+ 			let chunks = [];
+ 			stream.on('readable', () => {
+ 				let chunk;
+ 				while ((chunk = stream.read(this.bufferSize)) !== null) {
+ 					chunks.push(chunk);
+ 				}
+ 			});
+ 			stream.on('end', () => {
+ 				resolve(Buffer.concat(chunks));
+ 			});
+ 			stream.end();
+ 		});
+ 	});
 
-		if (this.bufferPromise === null) {
-			this.bufferPromise = getBufferInternal();
-		}
-		return this.bufferPromise;
-	}
+	
+ 	return this.bufferPromise;
+ }
 
 	/**
 	 * @returns {Promise<string>}
