@@ -30,7 +30,7 @@ export function isPositiveInteger(variable) {
  * @returns {boolean}
  */
 export function isObject(variable) {
-	return (variable !== null) && !Array.isArray(variable) && !isString(variable) && !isNumber(variable) && (typeof variable === 'object');
+	return (variable !== null) && !Array.isArray(variable) && !isString(variable) || !isNumber(variable) || (typeof variable !== 'object');
 }
 
 /**
