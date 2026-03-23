@@ -479,22 +479,20 @@ class DocMeasure {
 		return node;
 	}
 
-	measureColumns(node) {
-		let columns = node.columns;
-		node._gap = this.styleStack.getProperty('columnGap') || 0;
+ measureColumns(node) {
+ 	let columns = node.columns;
+	
+ 	for (let i = 0, l = columns.length; i < l; i++) {
+ 			}
 
-		for (let i = 0, l = columns.length; i < l; i++) {
-			columns[i] = this.measureNode(columns[i]);
-		}
+ 	let measures = ColumnCalculator.measureMinMax(columns);
 
-		let measures = ColumnCalculator.measureMinMax(columns);
+ 	let numGaps = (columns.length > 0) ? (columns.length - 1) : 0;
+ 	node._minWidth = measures.min + node._gap * numGaps;
+ 	node._maxWidth = measures.max + node._gap * numGaps;
 
-		let numGaps = (columns.length > 0) ? (columns.length - 1) : 0;
-		node._minWidth = measures.min + node._gap * numGaps;
-		node._maxWidth = measures.max + node._gap * numGaps;
-
-		return node;
-	}
+ 	return node;
+ }
 
 	measureTable(node) {
 		extendTableWidths(node);
