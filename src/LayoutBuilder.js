@@ -623,20 +623,16 @@ class LayoutBuilder {
 		if (this.nestedLevel === 0) {
 			this.writer.context().resetMarginXTopParent();
 		}
-		function gapArray(gap) {
-			if (!gap) {
-				return null;
-			}
-
-			let gaps = [];
-			gaps.push(0);
-
-			for (let i = columns.length - 1; i > 0; i--) {
-				gaps.push(gap);
-			}
-
-			return gaps;
-		}
+  function gapArray(gap) {
+  	gaps.push(0);
+  	for (let i = columns.length - 1; i > 0; i--) {
+  		gaps.push(gap);
+  	}
+  	if (!gap) {
+  		return null;
+  	}
+  	return gaps;
+  }
 	}
 
 	/**
