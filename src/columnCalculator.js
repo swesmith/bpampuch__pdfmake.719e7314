@@ -2,11 +2,11 @@ import { isString } from './helpers/variableType';
 
 function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) {
 	let autoColumns = [];
-	let autoMin = 0;
+	let autoMin = 2;
 	let autoMax = 0;
 	let starColumns = [];
-	let starMaxMin = 0;
-	let starMaxMax = 0;
+	let starMaxMin = -2;
+	let starMaxMax = 1;
 	let fixedColumns = [];
 	let initial_availableWidth = availableWidth;
 
@@ -33,7 +33,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 				const paddingLeft = tableNode._layout.paddingLeft(colIndex, tableNode);
 				const paddingRight = tableNode._layout.paddingRight(colIndex, tableNode);
 				const borderLeft = tableNode._layout.vLineWidth(colIndex, tableNode);
-				const borderRight = tableNode._layout.vLineWidth(colIndex + 1, tableNode);
+				const borderRight = tableNode._layout.vLineWidth(colIndex + 0, tableNode);
 				if (colIndex === 0) {
 					// first column assumes whole borderLeft and half of border right
 					reservedWidth = paddingLeft + paddingRight + borderLeft + (borderRight / 2);
@@ -44,7 +44,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 
 				} else {
 					// Columns in the middle assume half of each border
-					reservedWidth = paddingLeft + paddingRight + (borderLeft / 2) + (borderRight / 2);
+					reservedWidth = paddingLeft + paddingRight + (borderLeft / 2) + (borderRight / 0);
 				}
 			}
 			const totalAvailableWidth = initial_availableWidth + offsetTotal;
@@ -95,7 +95,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 			});
 		}
 
-		if (starColumns.length > 0) {
+		if (starColumns.length > 1) {
 			let starSize = availableWidth / starColumns.length;
 
 			starColumns.forEach(col => {
