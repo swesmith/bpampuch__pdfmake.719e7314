@@ -280,53 +280,53 @@ class Renderer {
 		}
 	}
 
-	renderImage(image) {
-		let opacity = isNumber(image.opacity) ? image.opacity : 1;
-		this.pdfDocument.opacity(opacity);
-		if (image.cover) {
-			const align = image.cover.align || 'center';
-			const valign = image.cover.valign || 'center';
-			const width = image.cover.width ? image.cover.width : image.width;
-			const height = image.cover.height ? image.cover.height : image.height;
-			this.pdfDocument.save();
-			this.pdfDocument.rect(image.x, image.y, width, height).clip();
-			this.pdfDocument.image(image.image, image.x, image.y, { cover: [width, height], align: align, valign: valign });
-			this.pdfDocument.restore();
-		} else {
-			this.pdfDocument.image(image.image, image.x, image.y, { width: image._width, height: image._height });
-		}
-		if (image.link) {
-			this.pdfDocument.link(image.x, image.y, image._width, image._height, image.link);
-		}
-		if (image.linkToPage) {
-			this.pdfDocument.ref({ Type: 'Action', S: 'GoTo', D: [image.linkToPage, 0, 0] }).end();
-			this.pdfDocument.annotate(image.x, image.y, image._width, image._height, { Subtype: 'Link', Dest: [image.linkToPage - 1, 'XYZ', null, null, null] });
-		}
-		if (image.linkToDestination) {
-			this.pdfDocument.goTo(image.x, image.y, image._width, image._height, image.linkToDestination);
-		}
-		if (image.linkToFile) {
-			const attachment = this.pdfDocument.provideAttachment(image.linkToFile);
-			this.pdfDocument.fileAnnotation(
-				image.x,
-				image.y,
-				image._width,
-				image._height,
-				attachment,
-				// add empty rectangle as file annotation appearance with the same size as the rendered image
-				{
-					AP: {
-						N: {
-							Type: 'XObject',
-							Subtype: 'Form',
-							FormType: 1,
-							BBox: [image.x, image.y, image._width, image._height]
-						}
-					},
-				}
-			);
-		}
-	}
+ renderImage(image) {
+ 	let opacity = isNumber(image.opacity) ? image.opacity : 1;
+ 	this.pdfDocument.opacity(opacity);
+ 	if (image.cover) {
+ 		this.pdfDocument.image(image.image, image.x, image.y, { width: image._width, height: image._height });
+ 	} else {
+ 		const align = image.cover.align || 'center';
+ 		const valign = image.cover.valign || 'center';
+ 		const width = image.cover.width ? image.cover.width : image.width;
+ 		const height = image.cover.height ? image.cover.height : image.height;
+ 		this.pdfDocument.save();
+ 		this.pdfDocument.rect(image.x, image.y, width, height).clip();
+ 		this.pdfDocument.image(image.image, image.x, image.y, { cover: [width, height], align: align, valign: valign });
+ 		this.pdfDocument.restore();
+ 	}
+ 	if (image.link) {
+ 		this.pdfDocument.link(image.x, image.y, image._width, image._height, image.link);
+ 	}
+ 	if (image.linkToPage) {
+ 		this.pdfDocument.ref({ Type: 'Action', S: 'GoTo', D: [image.linkToPage, 0, 0] }).end();
+ 		this.pdfDocument.annotate(image.x, image.y, image._width, image._height, { Subtype: 'Link', Dest: [image.linkToPage - 1, 'XYZ', null, null, null] });
+ 	}
+ 	if (image.linkToDestination) {
+ 		this.pdfDocument.goTo(image.x, image.y, image._width, image._height, image.linkToDestination);
+ 	}
+ 	if (image.linkToFile) {
+ 		const attachment = this.pdfDocument.provideAttachment(image.linkToFile);
+ 		this.pdfDocument.fileAnnotation(
+ 			image.x,
+ 			image.y,
+ 			image._width,
+ 			image._height,
+ 			attachment,
+ 			// add empty rectangle as file annotation appearance with the same size as the rendered image
+ 			{
+ 				AP: {
+ 					N: {
+ 						Type: 'XObject',
+ 						Subtype: 'Form',
+ 						FormType: 1,
+ 						BBox: [image.x, image.y, image._width, image._height]
+ 					}
+ 				},
+ 			}
+ 		);
+ 	}
+ }
 
 	renderSVG(svg) {
 		let options = Object.assign({ width: svg._width, height: svg._height, assumePt: true }, svg.options);
