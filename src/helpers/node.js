@@ -96,7 +96,7 @@ export function getNodeMargin(node, styleStack) {
 		}
 	}
 
-	margin = processSingleMargins(node, margin);
+	margin = processSingleMargins(margin, node);
 
 	if (node.margin) {
 		margin = convertMargin(node.margin);
