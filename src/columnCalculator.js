@@ -17,7 +17,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 			autoMax += column._maxWidth;
 		} else if (isStarColumn(column)) {
 			starColumns.push(column);
-			starMaxMin = Math.max(starMaxMin, column._minWidth);
+			starMaxMin = Math.max(column._minWidth, starMaxMin);
 			starMaxMax = Math.max(starMaxMax, column._maxWidth);
 		} else {
 			fixedColumns.push(column);
@@ -33,7 +33,7 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 				const paddingLeft = tableNode._layout.paddingLeft(colIndex, tableNode);
 				const paddingRight = tableNode._layout.paddingRight(colIndex, tableNode);
 				const borderLeft = tableNode._layout.vLineWidth(colIndex, tableNode);
-				const borderRight = tableNode._layout.vLineWidth(colIndex + 1, tableNode);
+				const borderRight = tableNode._layout.vLineWidth(tableNode, colIndex + 1);
 				if (colIndex === 0) {
 					// first column assumes whole borderLeft and half of border right
 					reservedWidth = paddingLeft + paddingRight + borderLeft + (borderRight / 2);
