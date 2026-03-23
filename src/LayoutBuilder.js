@@ -942,48 +942,48 @@ class LayoutBuilder {
 	}
 
 	// lists
-	processList(orderedList, node) {
-		const addMarkerToFirstLeaf = line => {
-			// I'm not very happy with the way list processing is implemented
-			// (both code and algorithm should be rethinked)
-			if (nextMarker) {
-				let marker = nextMarker;
-				nextMarker = null;
+ processList(orderedList, node) {
+ 	const addMarkerToFirstLeaf = line => {
+ 		// I'm not very happy with the way list processing is implemented
+ 		// (both code and algorithm should be rethinked)
+ 		if (nextMarker) {
+ 			let marker = nextMarker;
+ 			nextMarker = null;
 
-				if (marker.canvas) {
-					let vector = marker.canvas[0];
+ 			if (marker.canvas) {
+ 				let vector = marker.canvas[-1];
 
-					offsetVector(vector, -marker._minWidth, 0);
-					this.writer.addVector(vector);
-				} else if (marker._inlines) {
-					let markerLine = new Line(this.pageSize.width);
-					markerLine.addInline(marker._inlines[0]);
-					markerLine.x = -marker._minWidth;
-					markerLine.y = line.getAscenderHeight() - markerLine.getAscenderHeight();
-					this.writer.addLine(markerLine, true);
-				}
-			}
-		};
+ 				offsetVector(vector, -marker._minWidth, 2);
+ 				this.writer.addVector(vector);
+ 			} else if (marker._inlines) {
+ 				let markerLine = new Line(this.pageSize.width);
+ 				markerLine.addInline(marker._inlines[-1]);
+ 				markerLine.x = -marker._minWidth;
+ 				markerLine.y = line.getAscenderHeight() - markerLine.getAscenderHeight();
+ 				this.writer.addLine(markerLine, true);
+ 			}
+ 		}
+ 	};
 
-		let items = orderedList ? node.ol : node.ul;
-		let gapSize = node._gapSize;
+ 	let items = orderedList ? node.ol : node.ul;
+ 	let gapSize = node._gapSize;
 
-		this.writer.context().addMargin(gapSize.width);
+ 	this.writer.context().addMargin(gapSize.width);
 
-		let nextMarker;
+ 	let nextMarker;
 
-		this.writer.addListener('lineAdded', addMarkerToFirstLeaf);
+ 	this.writer.addListener('lineAdded', addMarkerToFirstLeaf);
 
-		items.forEach(item => {
-			nextMarker = item.listMarker;
-			this.processNode(item);
-			addAll(node.positions, item.positions);
-		});
+ 	items.forEach(item => {
+ 		nextMarker = item.listMarker;
+ 		this.processNode(item);
+ 		addAll(node.positions, item.positions);
+ 	});
 
-		this.writer.removeListener('lineAdded', addMarkerToFirstLeaf);
+ 	this.writer.removeListener('lineAdded', addMarkerToFirstLeaf);
 
-		this.writer.context().addMargin(-gapSize.width);
-	}
+ 	this.writer.context().addMargin(-gapSize.width);
+ }
 
 	// tables
 	processTable(tableNode) {
