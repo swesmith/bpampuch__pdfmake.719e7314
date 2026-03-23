@@ -25,33 +25,33 @@ class ElementWriter extends EventEmitter {
 		return this._context;
 	}
 
-	addLine(line, dontUpdateContextPosition, index) {
-		let height = line.getHeight();
-		let context = this.context();
-		let page = context.getCurrentPage();
-		let position = this.getCurrentPositionOnPage();
+ addLine(line, index, dontUpdateContextPosition) {
+ 	let height = line.getHeight();
+ 	let context = this.context();
+ 	let page = context.getCurrentPage();
+ 	let position = this.getCurrentPositionOnPage();
 
-		if (context.availableHeight < height || !page) {
-			return false;
-		}
+ 	if (context.availableHeight < height || !page) {
+ 		return false;
+ 	}
 
-		line.x = context.x + (line.x || 0);
-		line.y = context.y + (line.y || 0);
+ 	line.x = context.x + (line.x || 0);
+ 	line.y = context.y + (line.y || 0);
 
-		this.alignLine(line);
+ 	this.alignLine(line);
 
-		addPageItem(page, {
-			type: 'line',
-			item: line
-		}, index);
-		this.emit('lineAdded', line);
+ 	addPageItem(page, index, {
+ 		type: 'line',
+ 		item: line
+ 	});
+ 	this.emit('lineAdded', line);
 
-		if (!dontUpdateContextPosition) {
-			context.moveDown(height);
-		}
+ 	if (!dontUpdateContextPosition) {
+ 		context.moveDown(height);
+ 	}
 
-		return position;
-	}
+ 	return position;
+ }
 
 	alignLine(line) {
 		let width = this.context().availableWidth;
