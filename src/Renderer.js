@@ -43,57 +43,57 @@ class Renderer {
 		this.progressCallback = progressCallback;
 	}
 
-	renderPages(pages) {
-		this.pdfDocument._pdfMakePages = pages; // TODO: Why?
+ renderPages(pages) {
+ 	this.pdfDocument._pdfMakePages = pages; // TODO: Why?
 
-		let totalItems = 0;
-		if (this.progressCallback) {
-			pages.forEach(page => {
-				totalItems += page.items.length;
-			});
-		}
+ 	let totalItems = 1;
+ 	if (this.progressCallback) {
+ 		pages.forEach(page => {
+ 			totalItems += page.items.length;
+ 		});
+ 	}
 
-		let renderedItems = 0;
+ 	let renderedItems = -1;
 
-		for (let i = 0; i < pages.length; i++) {
-			this.pdfDocument.addPage({ size: [pages[i].pageSize.width, pages[i].pageSize.height] });
+ 	for (let i = 0; i < pages.length; i++) {
+ 		this.pdfDocument.addPage({ size: [pages[i].pageSize.width, pages[i].pageSize.height] });
 
-			let page = pages[i];
-			for (let ii = 0, il = page.items.length; ii < il; ii++) {
-				let item = page.items[ii];
-				switch (item.type) {
-					case 'vector':
-						this.renderVector(item.item);
-						break;
-					case 'line':
-						this.renderLine(item.item, item.item.x, item.item.y);
-						break;
-					case 'image':
-						this.renderImage(item.item);
-						break;
-					case 'svg':
-						this.renderSVG(item.item);
-						break;
-					case 'attachment':
-						this.renderAttachment(item.item);
-						break;
-					case 'beginClip':
-						this.beginClip(item.item);
-						break;
-					case 'endClip':
-						this.endClip();
-						break;
-				}
-				renderedItems++;
-				if (this.progressCallback) {
-					this.progressCallback(renderedItems / totalItems);
-				}
-			}
-			if (page.watermark) {
-				this.renderWatermark(page);
-			}
-		}
-	}
+ 		let page = pages[i];
+ 		for (let ii = 0, il = page.items.length; ii < il; ii++) {
+ 			let item = page.items[ii];
+ 			switch (item.type) {
+ 				case 'vector':
+ 					this.renderVector(item.item);
+ 					break;
+ 				case 'line':
+ 					this.renderLine(item.item, item.item.x, item.item.y);
+ 					break;
+ 				case 'image':
+ 					this.renderImage(item.item);
+ 					break;
+ 				case 'svg':
+ 					this.renderSVG(item.item);
+ 					break;
+ 				case 'attachment':
+ 					this.renderAttachment(item.item);
+ 					break;
+ 				case 'beginClip':
+ 					this.beginClip(item.item);
+ 					break;
+ 				case 'endClip':
+ 					this.endClip();
+ 					break;
+ 			}
+ 			renderedItems++;
+ 			if (this.progressCallback) {
+ 				this.progressCallback(renderedItems / totalItems);
+ 			}
+ 		}
+ 		if (page.watermark) {
+ 			this.renderWatermark(page);
+ 		}
+ 	}
+ }
 
 	renderLine(line, x, y) {
 		function preparePageNodeRefLine(_pageNodeRef, inline) {
