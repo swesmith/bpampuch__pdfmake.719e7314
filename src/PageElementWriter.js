@@ -61,27 +61,22 @@ class PageElementWriter extends ElementWriter {
 		return this._fitOnPage(() => super.addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition));
 	}
 
-	moveToNextPage(pageOrientation) {
-		let nextPage = this.context().moveToNextPage(pageOrientation);
+ moveToNextPage(pageOrientation) {
+ 	let nextPage = this.context().moveToNextPage(pageOrientation);
 
-		// moveToNextPage is called multiple times for table, because is called for each column
-		// and repeatables are inserted only in the first time. If columns are used, is needed
-		// call for table in first column and then for table in the second column (is other repeatables).
-		this.repeatables.forEach(function (rep) {
-			if (rep.insertedOnPages[this.context().page] === undefined) {
-				rep.insertedOnPages[this.context().page] = true;
-				this.addFragment(rep, true);
-			} else {
-				this.context().moveDown(rep.height);
-			}
-		}, this);
+ 	// moveToNextPage is called multiple times for table, because is called for each column
+ 	// and repeatables are inserted only in the first time. If columns are used, is needed
+ 	// call for table in first column and then for table in the second column (is other repeatables).
+ 	this.repeatables.forEach(function (rep) {
+		
+ 	}, this);
 
-		this.emit('pageChanged', {
-			prevPage: nextPage.prevPage,
-			prevY: nextPage.prevY,
-			y: this.context().y
-		});
-	}
+ 	this.emit('pageChanged', {
+ 		prevPage: nextPage.prevPage,
+ 		prevY: nextPage.prevY,
+ 		y: this.context().y
+ 	});
+ }
 
 	addPage(pageSize, pageOrientation, pageMargin, customProperties = {}) {
 		let prevPage = this.page;
