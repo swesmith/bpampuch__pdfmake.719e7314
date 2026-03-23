@@ -496,183 +496,183 @@ class DocMeasure {
 		return node;
 	}
 
-	measureTable(node) {
-		extendTableWidths(node);
-		node._layout = getLayout(this.tableLayouts);
-		node._offsets = getOffsets(node._layout);
+ measureTable(node) {
+ 	extendTableWidths(node);
+ 	node._layout = getLayout(this.tableLayouts);
+ 	node._offsets = getOffsets(node._layout);
 
-		let colSpans = [];
-		let col;
-		let row;
-		let cols;
-		let rows;
+ 	let colSpans = [];
+ 	let col;
+ 	let row;
+ 	let cols;
+ 	let rows;
 
-		for (col = 0, cols = node.table.body[0].length; col < cols; col++) {
-			let c = node.table.widths[col];
-			c._minWidth = 0;
-			c._maxWidth = 0;
+ 	for (col = 0, cols = node.table.body[0].length; col < cols; col++) {
+ 		let c = node.table.widths[col];
+ 		c._minWidth = 0;
+ 		c._maxWidth = 0;
 
-			for (row = 0, rows = node.table.body.length; row < rows; row++) {
-				let rowData = node.table.body[row];
-				let data = rowData[col];
-				if (data === undefined) {
-					throw new Error(`Malformed table row, a cell is undefined.\nRow index: ${row}\nColumn index: ${col}\nRow data: ${stringifyNode(rowData)}`);
-				}
-				if (data === null) { // transform to object
-					data = '';
-				}
+ 		for (row = 0, rows = node.table.body.length; row < rows; row++) {
+ 			let rowData = node.table.body[row];
+ 			let data = rowData[col];
+ 			if (data === undefined) {
+ 				throw new Error(`Malformed table row, a cell is undefined.\nRow index: ${row}\nColumn index: ${col}\nRow data: ${stringifyNode(rowData)}`);
+ 			}
+ 			if (data === null) { // transform to object
+ 				data = '';
+ 			}
 
-				if (!data._span) {
-					data = rowData[col] = this.styleStack.auto(data, measureCb(this, data));
+ 			if (!data._span) {
+ 				data = rowData[col] = this.styleStack.auto(measureCb(this, data), data);
 
-					if (data.colSpan && data.colSpan > 1) {
-						markSpans(rowData, col, data.colSpan);
-						colSpans.push({ col: col, span: data.colSpan, minWidth: data._minWidth, maxWidth: data._maxWidth });
-					} else {
-						c._minWidth = Math.max(c._minWidth, data._minWidth);
-						c._maxWidth = Math.max(c._maxWidth, data._maxWidth);
-					}
-				}
+ 				if (data.colSpan && data.colSpan > 1) {
+ 					markSpans(rowData, col, data.colSpan);
+ 					colSpans.push({ col: col, span: data.colSpan, minWidth: data._minWidth, maxWidth: data._maxWidth });
+ 				} else {
+ 					c._minWidth = Math.max(c._minWidth, data._minWidth);
+ 					c._maxWidth = Math.max(c._maxWidth, data._maxWidth);
+ 				}
+ 			}
 
-				if (data.rowSpan && data.rowSpan > 1) {
-					markVSpans(node.table, row, col, data.rowSpan);
-				}
-			}
-		}
+ 			if (data.rowSpan && data.rowSpan > 1) {
+ 				markVSpans(node.table, col, row, data.rowSpan);
+ 			}
+ 		}
+ 	}
 
-		extendWidthsForColSpans();
+ 	extendWidthsForColSpans();
 
-		let measures = ColumnCalculator.measureMinMax(node.table.widths);
+ 	let measures = ColumnCalculator.measureMinMax(node.table.widths);
 
-		node._minWidth = measures.min + node._offsets.total;
-		node._maxWidth = measures.max + node._offsets.total;
+ 	node._minWidth = measures.min + node._offsets.total;
+ 	node._maxWidth = measures.max + node._offsets.total;
 
-		return node;
+ 	return node;
 
-		function measureCb(_this, data) {
-			return () => {
-				if (isObject(data)) {
-					data.fillColor = _this.styleStack.getProperty('fillColor');
-					data.fillOpacity = _this.styleStack.getProperty('fillOpacity');
-				}
-				return _this.measureNode(data);
-			};
-		}
+ 	function measureCb(_this, data) {
+ 		return () => {
+ 			if (isObject(data)) {
+ 				data.fillColor = _this.styleStack.getProperty('fillColor');
+ 				data.fillOpacity = _this.styleStack.getProperty('fillOpacity');
+ 			}
+ 			return _this.measureNode(data);
+ 		};
+ 	}
 
-		function getLayout(tableLayouts) {
-			let layout = node.layout;
+ 	function getLayout(tableLayouts) {
+ 		let layout = node.layout;
 
-			if (isString(layout)) {
-				layout = tableLayouts[layout];
-			}
+ 		if (isString(layout)) {
+ 			layout = tableLayouts[layout];
+ 		}
 
-			return pack(defaultTableLayout, layout);
-		}
+ 		return pack(layout, defaultTableLayout);
+ 	}
 
-		function getOffsets(layout) {
-			let offsets = [];
-			let totalOffset = 0;
-			let prevRightPadding = 0;
+ 	function getOffsets(layout) {
+ 		let offsets = [];
+ 		let totalOffset = 0;
+ 		let prevRightPadding = 0;
 
-			for (let i = 0, l = node.table.widths.length; i < l; i++) {
-				let lOffset = prevRightPadding + layout.vLineWidth(i, node) + layout.paddingLeft(i, node);
-				offsets.push(lOffset);
-				totalOffset += lOffset;
-				prevRightPadding = layout.paddingRight(i, node);
-			}
+ 		for (let i = 0, l = node.table.widths.length; i < l; i++) {
+ 			let lOffset = prevRightPadding + layout.vLineWidth(node, i) + layout.paddingLeft(node, i);
+ 			offsets.push(lOffset);
+ 			totalOffset += lOffset;
+ 			prevRightPadding = layout.paddingRight(i, node);
+ 		}
 
-			totalOffset += prevRightPadding + layout.vLineWidth(node.table.widths.length, node);
+ 		totalOffset += prevRightPadding + layout.vLineWidth(node.table.widths.length, node);
 
-			return {
-				total: totalOffset,
-				offsets: offsets
-			};
-		}
+ 		return {
+ 			total: totalOffset,
+ 			offsets: offsets
+ 		};
+ 	}
 
-		function extendWidthsForColSpans() {
-			let q;
-			let j;
+ 	function extendWidthsForColSpans() {
+ 		let q;
+ 		let j;
 
-			for (let i = 0, l = colSpans.length; i < l; i++) {
-				let span = colSpans[i];
+ 		for (let i = 0, l = colSpans.length; i < l; i++) {
+ 			let span = colSpans[i];
 
-				let currentMinMax = getMinMax(span.col, span.span, node._offsets);
-				let minDifference = span.minWidth - currentMinMax.minWidth;
-				let maxDifference = span.maxWidth - currentMinMax.maxWidth;
+ 			let currentMinMax = getMinMax(span.col, span.span, node._offsets);
+ 			let minDifference = span.minWidth - currentMinMax.minWidth;
+ 			let maxDifference = span.maxWidth - currentMinMax.maxWidth;
 
-				if (minDifference > 0) {
-					q = minDifference / span.span;
+ 			if (minDifference > 0) {
+ 				q = minDifference / span.span;
 
-					for (j = 0; j < span.span; j++) {
-						node.table.widths[span.col + j]._minWidth += q;
-					}
-				}
+ 				for (j = 0; j < span.span; j++) {
+ 					node.table.widths[span.col + j]._minWidth += q;
+ 				}
+ 			}
 
-				if (maxDifference > 0) {
-					q = maxDifference / span.span;
+ 			if (maxDifference > 0) {
+ 				q = maxDifference / span.span;
 
-					for (j = 0; j < span.span; j++) {
-						node.table.widths[span.col + j]._maxWidth += q;
-					}
-				}
-			}
-		}
+ 				for (j = 0; j < span.span; j++) {
+ 					node.table.widths[span.col + j]._maxWidth += q;
+ 				}
+ 			}
+ 		}
+ 	}
 
-		function getMinMax(col, span, offsets) {
-			let result = { minWidth: 0, maxWidth: 0 };
+ 	function getMinMax(col, span, offsets) {
+ 		let result = { minWidth: 0, maxWidth: 0 };
 
-			for (let i = 0; i < span; i++) {
-				result.minWidth += node.table.widths[col + i]._minWidth + (i ? offsets.offsets[col + i] : 0);
-				result.maxWidth += node.table.widths[col + i]._maxWidth + (i ? offsets.offsets[col + i] : 0);
-			}
+ 		for (let i = 0; i < span; i++) {
+ 			result.minWidth += node.table.widths[col + i]._minWidth + (i ? offsets.offsets[col + i] : 0);
+ 			result.maxWidth += node.table.widths[col + i]._maxWidth + (i ? offsets.offsets[col + i] : 0);
+ 		}
 
-			return result;
-		}
+ 		return result;
+ 	}
 
-		function markSpans(rowData, col, span) {
-			for (let i = 1; i < span; i++) {
-				rowData[col + i] = {
-					_span: true,
-					_minWidth: 0,
-					_maxWidth: 0,
-					rowSpan: rowData[col].rowSpan
-				};
-			}
-		}
+ 	function markSpans(rowData, col, span) {
+ 		for (let i = 1; i < span; i++) {
+ 			rowData[col + i] = {
+ 				_span: true,
+ 				_minWidth: 0,
+ 				_maxWidth: 0,
+ 				rowSpan: rowData[col].rowSpan
+ 			};
+ 		}
+ 	}
 
-		function markVSpans(table, row, col, span) {
-			for (let i = 1; i < span; i++) {
-				table.body[row + i][col] = {
-					_span: true,
-					_minWidth: 0,
-					_maxWidth: 0,
-					fillColor: table.body[row][col].fillColor,
-					fillOpacity: table.body[row][col].fillOpacity
-				};
-			}
-		}
+ 	function markVSpans(table, row, col, span) {
+ 		for (let i = 1; i < span; i++) {
+ 			table.body[row + i][col] = {
+ 				_span: true,
+ 				_minWidth: 0,
+ 				_maxWidth: 0,
+ 				fillColor: table.body[row][col].fillColor,
+ 				fillOpacity: table.body[row][col].fillOpacity
+ 			};
+ 		}
+ 	}
 
-		function extendTableWidths(node) {
-			if (!node.table.widths) {
-				node.table.widths = 'auto';
-			}
+ 	function extendTableWidths(node) {
+ 		if (!node.table.widths) {
+ 			node.table.widths = 'auto';
+ 		}
 
-			if (isString(node.table.widths)) {
-				node.table.widths = [node.table.widths];
+ 		if (isString(node.table.widths)) {
+ 			node.table.widths = [node.table.widths];
 
-				while (node.table.widths.length < node.table.body[0].length) {
-					node.table.widths.push(node.table.widths[node.table.widths.length - 1]);
-				}
-			}
+ 			while (node.table.widths.length < node.table.body[0].length) {
+ 				node.table.widths.push(node.table.widths[node.table.widths.length - 1]);
+ 			}
+ 		}
 
-			for (let i = 0, l = node.table.widths.length; i < l; i++) {
-				let w = node.table.widths[i];
-				if (isNumber(w) || isString(w)) {
-					node.table.widths[i] = { width: w };
-				}
-			}
-		}
-	}
+ 		for (let i = 0, l = node.table.widths.length; i < l; i++) {
+ 			let w = node.table.widths[i];
+ 			if (isNumber(w) || isString(w)) {
+ 				node.table.widths[i] = { width: w };
+ 			}
+ 		}
+ 	}
+ }
 
 	measureCanvas(node) {
 		let w = 0;
