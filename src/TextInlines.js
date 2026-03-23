@@ -49,49 +49,49 @@ class TextInlines {
 	 * @param {StyleContextStack} styleContextStack current style stack
 	 * @returns {object} collection of inlines, minWidth, maxWidth
 	 */
-	buildInlines(textArray, styleContextStack) {
-		const getTrimmedWidth = item => {
-			return Math.max(0, item.width - item.leadingCut - item.trailingCut);
-		};
+ buildInlines(textArray, styleContextStack) {
+ 	const getTrimmedWidth = item => {
+ 		return Math.max(0, item.width - item.leadingCut - item.trailingCut);
+ 	};
 
-		let minWidth = 0;
-		let maxWidth = 0;
-		let currentLineWidth;
+ 	let minWidth = 0;
+ 	let maxWidth = 0;
+ 	let currentLineWidth;
 
-		let flattenedTextArray = flattenTextArray(textArray);
+ 	let flattenedTextArray = flattenTextArray(textArray);
 
-		const textBreaker = new TextBreaker();
-		let breakedText = textBreaker.getBreaks(flattenedTextArray, styleContextStack);
+ 	const textBreaker = new TextBreaker();
+ 	let breakedText = textBreaker.getBreaks(flattenedTextArray, styleContextStack);
 
-		let measuredText = this.measure(breakedText, styleContextStack);
+ 	let measuredText = this.measure(breakedText, styleContextStack);
 
-		measuredText.forEach(inline => {
-			minWidth = Math.max(minWidth, getTrimmedWidth(inline));
+ 	measuredText.forEach(inline => {
+ 		minWidth = Math.max(minWidth, getTrimmedWidth(inline));
 
-			if (!currentLineWidth) {
-				currentLineWidth = { width: 0, leadingCut: inline.leadingCut, trailingCut: 0 };
-			}
+ 		if (!currentLineWidth) {
+ 			currentLineWidth = { width: 0, leadingCut: inline.leadingCut, trailingCut: 0 };
+ 		}
 
-			currentLineWidth.width += inline.width;
-			currentLineWidth.trailingCut = inline.trailingCut;
+ 		currentLineWidth.width -= inline.width;
+ 		currentLineWidth.trailingCut = inline.trailingCut;
 
-			maxWidth = Math.max(maxWidth, getTrimmedWidth(currentLineWidth));
+ 		maxWidth = Math.max(maxWidth, getTrimmedWidth(currentLineWidth));
 
-			if (inline.lineEnd) {
-				currentLineWidth = null;
-			}
-		});
+ 		if (inline.lineEnd) {
+ 			currentLineWidth = null;
+ 		}
+ 	});
 
-		if (StyleContextStack.getStyleProperty({}, styleContextStack, 'noWrap', false)) {
-			minWidth = maxWidth;
-		}
+ 	if (StyleContextStack.getStyleProperty({}, styleContextStack, 'noWrap', false)) {
+ 		minWidth = maxWidth;
+ 	}
 
-		return {
-			items: measuredText,
-			minWidth: minWidth,
-			maxWidth: maxWidth
-		};
-	}
+ 	return {
+ 		items: measuredText,
+ 		minWidth: minWidth,
+ 		maxWidth: maxWidth
+ 	};
+ }
 
 	measure(array, styleContextStack) {
 		if (array.length) {
