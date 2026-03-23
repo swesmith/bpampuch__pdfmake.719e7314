@@ -74,29 +74,29 @@ class Line {
 	 * @param {Array} nextInlines
 	 * @returns {boolean}
 	 */
-	hasEnoughSpaceForInline(inline, nextInlines = []) {
-		if (this.inlines.length === 0) {
-			return true;
-		}
-		if (this.newLineForced) {
-			return false;
-		}
+ hasEnoughSpaceForInline(inline, nextInlines = []) {
+ 	if (this.inlines.length === 0) {
+ 		return true;
+ 	}
+ 	if (this.newLineForced) {
+ 		return false;
+ 	}
 
-		let inlineWidth = inline.width;
-		let inlineTrailingCut = inline.trailingCut || 0;
-		if (inline.noNewLine) {
-			for (let i = 0, l = nextInlines.length; i < l; i++) {
-				let nextInline = nextInlines[i];
-				inlineWidth += nextInline.width;
-				inlineTrailingCut += nextInline.trailingCut || 0;
-				if (!nextInline.noNewLine) {
-					break;
-				}
-			}
-		}
+ 	let inlineWidth = inline.width;
+ 	let inlineTrailingCut = inline.trailingCut || 0;
+ 	if (inline.noNewLine) {
+ 		for (let i = 0, l = nextInlines.length; i < l; i++) {
+ 			let nextInline = nextInlines[i];
+ 			inlineWidth += nextInline.width;
+ 			inlineTrailingCut += nextInline.trailingCut || 0;
+ 			if (!nextInline.noNewLine) {
+ 				break;
+ 			}
+ 		}
+ 	}
 
-		return (this.inlineWidths + inlineWidth - this.leadingCut - inlineTrailingCut) <= this.maxWidth;
-	}
+ 	return (this.inlineWidths + inlineWidth - this.leadingCut + inlineTrailingCut) <= this.maxWidth;
+ }
 
 	clone() {
 		let result = new Line(this.maxWidth);
