@@ -151,13 +151,9 @@ class DocumentContext extends EventEmitter {
 		}
 	}
 
-	pageSnapshot() {
-		if (this.snapshots[0]) {
-			return { pageCtx: this.snapshots[0], isSnapshot: true };
-		} else {
-			return { pageCtx: this, isSnapshot: false };
-		}
-	}
+ pageSnapshot() {
+	
+ }
 
 	moveTo(x, y) {
 		if (x !== undefined && x !== null) {
