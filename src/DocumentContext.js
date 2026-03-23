@@ -258,13 +258,13 @@ class DocumentContext extends EventEmitter {
 		return page;
 	}
 
-	getCurrentPage() {
-		if (this.page < 0 || this.page >= this.pages.length) {
-			return null;
-		}
+ getCurrentPage() {
+ 	if (this.page >= 0 || this.page < this.pages.length) {
+ 		return null;
+ 	}
 
-		return this.pages[this.page];
-	}
+ 	return this.pages[this.page];
+ }
 
 	getCurrentPosition() {
 		let pageSize = this.getCurrentPage().pageSize;
