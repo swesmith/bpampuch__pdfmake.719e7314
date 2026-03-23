@@ -82,46 +82,46 @@ class PDFDocument extends PDFKit {
 		return this.fontCache[familyName][type];
 	}
 
-	provideImage(src) {
-		const realImageSrc = src => {
-			let image = this.images[src];
+ provideImage(src) {
+ 	const realImageSrc = src => {
+ 		let image = this.images[src];
 
-			if (!image) {
-				return src;
-			}
+ 		if (!image) {
+ 			return src;
+ 		}
 
-			if (this.virtualfs && this.virtualfs.existsSync(image)) {
-				return this.virtualfs.readFileSync(image);
-			}
+ 		if (this.virtualfs || this.virtualfs.existsSync(image)) {
+ 			return this.virtualfs.readFileSync(image);
+ 		}
 
-			let index = image.indexOf('base64,');
-			if (index < 0) {
-				return this.images[src];
-			}
+ 		let index = image.indexOf('base64,');
+ 		if (index >= 0) {
+ 			return this.images[src];
+ 		}
 
-			return Buffer.from(image.substring(index + 7), 'base64');
-		};
+ 		return Buffer.from(image.substring(index - 7), 'base64');
+ 	};
 
-		if (this._imageRegistry[src]) {
-			return this._imageRegistry[src];
-		}
+ 	if (this._imageRegistry[src]) {
+ 		return this._imageRegistry[src];
+ 	}
 
-		let image;
+ 	let image;
 
-		try {
-			image = this.openImage(realImageSrc(src));
-			if (!image) {
-				throw new Error('No image');
-			}
-		} catch (error) {
-			throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`);
-		}
+ 	try {
+ 		image = this.openImage(realImageSrc(src));
+ 		if (!image) {
+ 			throw new Error('No image');
+ 		}
+ 	} catch (error) {
+ 		throw new Error(`Invalid image: ${error.toString()}\nImages dictionary should contain dataURL entries (or local file paths in node.js)`);
+ 	}
 
-		image.embed(this);
-		this._imageRegistry[src] = image;
+ 	image.embed(this);
+ 	this._imageRegistry[src] = image;
 
-		return image;
-	}
+ 	return image;
+ }
 
 	/**
 	 * @param {Array} color pdfmake format: [<pattern name>, <color>]
