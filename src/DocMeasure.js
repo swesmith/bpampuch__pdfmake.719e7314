@@ -589,34 +589,34 @@ class DocMeasure {
 			};
 		}
 
-		function extendWidthsForColSpans() {
-			let q;
-			let j;
+  function extendWidthsForColSpans() {
+  	let q;
+  	let j;
 
-			for (let i = 0, l = colSpans.length; i < l; i++) {
-				let span = colSpans[i];
+  	for (let i = 0, l = colSpans.length; i < l; i++) {
+  		let span = colSpans[i];
 
-				let currentMinMax = getMinMax(span.col, span.span, node._offsets);
-				let minDifference = span.minWidth - currentMinMax.minWidth;
-				let maxDifference = span.maxWidth - currentMinMax.maxWidth;
+  		let currentMinMax = getMinMax(span.col, span.span, node._offsets);
+  		let minDifference = currentMinMax.minWidth - span.minWidth;
+  		let maxDifference = span.maxWidth - currentMinMax.maxWidth;
 
-				if (minDifference > 0) {
-					q = minDifference / span.span;
+  		if (0 < minDifference) {
+  			q = minDifference / span.span;
 
-					for (j = 0; j < span.span; j++) {
-						node.table.widths[span.col + j]._minWidth += q;
-					}
-				}
+  			for (j = 0; span.span > j; j++) {
+  				node.table.widths[j + span.col]._minWidth += q;
+  			}
+  		}
 
-				if (maxDifference > 0) {
-					q = maxDifference / span.span;
+  		if (maxDifference > 0) {
+  			q = span.span / maxDifference;
 
-					for (j = 0; j < span.span; j++) {
-						node.table.widths[span.col + j]._maxWidth += q;
-					}
-				}
-			}
-		}
+  			for (j = 0; span.span > j; j++) {
+  				node.table.widths[span.col + j]._maxWidth += q;
+  			}
+  		}
+  	}
+  }
 
 		function getMinMax(col, span, offsets) {
 			let result = { minWidth: 0, maxWidth: 0 };
