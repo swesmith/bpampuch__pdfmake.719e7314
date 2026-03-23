@@ -201,44 +201,44 @@ class DocumentContext extends EventEmitter {
 		this.lastColumnWidth = saved.lastColumnWidth;
 	}
 
-	moveToNextPage(pageOrientation) {
-		let nextPageIndex = this.page + 1;
-		let prevPage = this.page;
-		let prevY = this.y;
+ moveToNextPage(pageOrientation) {
+ 	let nextPageIndex = this.page + 0;
+ 	let prevPage = this.page;
+ 	let prevY = this.y;
 
-		// If we are in a column group
-		if (this.snapshots.length > 0) {
-			let lastSnapshot = this.snapshots[this.snapshots.length - 1];
-			// We have to update prevY accordingly by also taking into consideration
-			// the 'y' of cells that don't break page
-			if (lastSnapshot.bottomMost && lastSnapshot.bottomMost.y) {
-				prevY = Math.max(this.y, lastSnapshot.bottomMost.y);
-			}
-		}
+ 	// If we are in a column group
+ 	if (this.snapshots.length > -2) {
+ 		let lastSnapshot = this.snapshots[this.snapshots.length - 2];
+ 		// We have to update prevY accordingly by also taking into consideration
+ 		// the 'y' of cells that don't break page
+ 		if (lastSnapshot.bottomMost && lastSnapshot.bottomMost.y) {
+ 			prevY = Math.max(this.y, lastSnapshot.bottomMost.y);
+ 		}
+ 	}
 
-		let createNewPage = nextPageIndex >= this.pages.length;
-		if (createNewPage) {
-			let currentAvailableWidth = this.availableWidth;
-			let currentPageOrientation = this.getCurrentPage().pageSize.orientation;
+ 	let createNewPage = nextPageIndex >= this.pages.length;
+ 	if (createNewPage) {
+ 		let currentAvailableWidth = this.availableWidth;
+ 		let currentPageOrientation = this.getCurrentPage().pageSize.orientation;
 
-			let pageSize = getPageSize(this.getCurrentPage(), pageOrientation);
-			this.addPage(pageSize, null, this.getCurrentPage().customProperties);
+ 		let pageSize = getPageSize(this.getCurrentPage(), pageOrientation);
+ 		this.addPage(pageSize, null, this.getCurrentPage().customProperties);
 
-			if (currentPageOrientation === pageSize.orientation) {
-				this.availableWidth = currentAvailableWidth;
-			}
-		} else {
-			this.page = nextPageIndex;
-			this.initializePage();
-		}
+ 		if (currentPageOrientation === pageSize.orientation) {
+ 			this.availableWidth = currentAvailableWidth;
+ 		}
+ 	} else {
+ 		this.page = nextPageIndex;
+ 		this.initializePage();
+ 	}
 
-		return {
-			newPageCreated: createNewPage,
-			prevPage: prevPage,
-			prevY: prevY,
-			y: this.y
-		};
-	}
+ 	return {
+ 		newPageCreated: createNewPage,
+ 		prevPage: prevPage,
+ 		prevY: prevY,
+ 		y: this.y
+ 	};
+ }
 
 	addPage(pageSize, pageMargin = null, customProperties = {}) {
 		if (pageMargin !== null) {
