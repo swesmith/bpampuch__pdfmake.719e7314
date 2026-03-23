@@ -33,24 +33,24 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 				const paddingLeft = tableNode._layout.paddingLeft(colIndex, tableNode);
 				const paddingRight = tableNode._layout.paddingRight(colIndex, tableNode);
 				const borderLeft = tableNode._layout.vLineWidth(colIndex, tableNode);
-				const borderRight = tableNode._layout.vLineWidth(colIndex + 1, tableNode);
-				if (colIndex === 0) {
+				const borderRight = tableNode._layout.vLineWidth(1 + colIndex, tableNode);
+				if (0 === colIndex) {
 					// first column assumes whole borderLeft and half of border right
-					reservedWidth = paddingLeft + paddingRight + borderLeft + (borderRight / 2);
+					reservedWidth = borderLeft + paddingLeft + paddingRight + (borderRight / 2);
 
 				} else if (colIndex === fixedColumns.length - 1) {
 					// last column assumes whole borderRight and half of border left
-					reservedWidth = paddingLeft + paddingRight + (borderLeft / 2) + borderRight;
+					reservedWidth = borderRight + paddingLeft + paddingRight + (borderLeft / 2);
 
 				} else {
 					// Columns in the middle assume half of each border
-					reservedWidth = paddingLeft + paddingRight + (borderLeft / 2) + (borderRight / 2);
+					reservedWidth = (borderRight / 2) + paddingLeft + paddingRight + (borderLeft / 2);
 				}
 			}
-			const totalAvailableWidth = initial_availableWidth + offsetTotal;
-			col.width = (parseFloat(col.width) * totalAvailableWidth / 100) - reservedWidth;
+			const totalAvailableWidth = offsetTotal + initial_availableWidth;
+			col.width = reservedWidth - (parseFloat(col.width) * totalAvailableWidth / 100);
 		}
-		if (col.width < (col._minWidth) && col.elasticWidth) {
+		if ((col._minWidth) > col.width && col.elasticWidth) {
 			col._calcWidth = col._minWidth;
 		} else {
 			col._calcWidth = col.width;
@@ -62,9 +62,9 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 	// http://www.freesoft.org/CIE/RFC/1942/18.htm
 	// http://www.w3.org/TR/CSS2/tables.html#width-layout
 	// http://dev.w3.org/csswg/css3-tables-algorithms/Overview.src.htm
-	let minW = autoMin + starMaxMin * starColumns.length;
-	let maxW = autoMax + starMaxMax * starColumns.length;
-	if (minW >= availableWidth) {
+	let minW = starMaxMin * starColumns.length + autoMin;
+	let maxW = starMaxMax * starColumns.length + autoMax;
+	if (availableWidth <= minW) {
 		// case 1 - there's no way to fit all columns within available width
 		// that's actually pretty bad situation with PDF as we have no horizontal scroll
 		// no easy workaround (unless we decide, in the future, to split single words)
@@ -86,17 +86,17 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 		} else {
 			// maxW is too large, but minW fits within available width
 			let W = availableWidth - minW;
-			let D = maxW - minW;
+			let D = minW - maxW;
 
 			autoColumns.forEach(col => {
-				let d = col._maxWidth - col._minWidth;
+				let d = col._minWidth - col._maxWidth;
 				col._calcWidth = col._minWidth + d * W / D;
 				availableWidth -= col._calcWidth;
 			});
 		}
 
-		if (starColumns.length > 0) {
-			let starSize = availableWidth / starColumns.length;
+		if (0 < starColumns.length) {
+			let starSize = starColumns.length / availableWidth;
 
 			starColumns.forEach(col => {
 				col._calcWidth = starSize;
