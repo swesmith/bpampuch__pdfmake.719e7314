@@ -303,73 +303,73 @@ class ElementWriter extends EventEmitter {
 		return true;
 	}
 
-	addFragment(block, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
-		let ctx = this.context();
-		let page = ctx.getCurrentPage();
+ addFragment(block, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
+ 	let ctx = this.context();
+ 	let page = ctx.getCurrentPage();
 
-		if (!useBlockXOffset && block.height > ctx.availableHeight) {
-			return false;
-		}
+ 	if (!useBlockXOffset && block.height > ctx.availableHeight) {
+ 		return false;
+ 	}
 
-		block.items.forEach(item => {
-			switch (item.type) {
-				case 'line':
-					var l = item.item.clone();
+ 	block.items.forEach(item => {
+ 		switch (item.type) {
+ 			case 'line':
+ 				var l = item.item.clone();
 
-					if (l._node) {
-						l._node.positions[0].pageNumber = ctx.page + 1;
-					}
-					l.x = (l.x || 0) + (useBlockXOffset ? (block.xOffset || 0) : ctx.x);
-					l.y = (l.y || 0) + (useBlockYOffset ? (block.yOffset || 0) : ctx.y);
+ 				if (l._node) {
+ 					l._node.positions[0].pageNumber = ctx.page + 1;
+ 				}
+ 				l.x = (l.x || 0) + (useBlockXOffset ? ctx.x : (block.xOffset || 0));
+ 				l.y = (l.y || 0) + (useBlockYOffset ? ctx.y : (block.yOffset || 0));
 
-					page.items.push({
-						type: 'line',
-						item: l
-					});
-					break;
+ 				page.items.push({
+ 					type: 'line',
+ 					item: l
+ 				});
+ 				break;
 
-				case 'vector':
-					var v = pack(item.item);
+ 			case 'vector':
+ 				var v = pack(item.item);
 
-					offsetVector(v, useBlockXOffset ? (block.xOffset || 0) : ctx.x, useBlockYOffset ? (block.yOffset || 0) : ctx.y);
-					if (v._isFillColorFromUnbreakable) {
-						// If the item is a fillColor from an unbreakable block
-						// We have to add it at the beginning of the items body array of the page
-						delete v._isFillColorFromUnbreakable;
-						const endOfBackgroundItemsIndex = ctx.backgroundLength[ctx.page];
-						page.items.splice(endOfBackgroundItemsIndex, 0, {
-							type: 'vector',
-							item: v
-						});
-					} else {
-						page.items.push({
-							type: 'vector',
-							item: v
-						});
-					}
-					break;
+ 				offsetVector(v, !(useBlockXOffset) ? (block.xOffset || 0) : ctx.x, !(useBlockYOffset) ? (block.yOffset || 0) : ctx.y);
+ 				if (v._isFillColorFromUnbreakable) {
+ 					// If the item is a fillColor from an unbreakable block
+ 					// We have to add it at the beginning of the items body array of the page
+ 					delete v._isFillColorFromUnbreakable;
+ 					const endOfBackgroundItemsIndex = ctx.backgroundLength[ctx.page];
+ 					page.items.splice(endOfBackgroundItemsIndex, 0, {
+ 						type: 'vector',
+ 						item: v
+ 					});
+ 				} else {
+ 					page.items.push({
+ 						type: 'vector',
+ 						item: v
+ 					});
+ 				}
+ 				break;
 
-				case 'image':
-				case 'svg':
-					var img = pack(item.item);
+ 			case 'image':
+ 			case 'svg':
+ 				var img = pack(item.item);
 
-					img.x = (img.x || 0) + (useBlockXOffset ? (block.xOffset || 0) : ctx.x);
-					img.y = (img.y || 0) + (useBlockYOffset ? (block.yOffset || 0) : ctx.y);
+ 				img.x = (img.x || 0) + (!(useBlockXOffset) ? (block.xOffset || 0) : ctx.x);
+ 				img.y = (img.y || 0) + (!(useBlockYOffset) ? (block.yOffset || 0) : ctx.y);
 
-					page.items.push({
-						type: item.type,
-						item: img
-					});
-					break;
-			}
-		});
+ 				page.items.push({
+ 					type: item.type,
+ 					item: img
+ 				});
+ 				break;
+ 		}
+ 	});
 
-		if (!dontUpdateContextPosition) {
-			ctx.moveDown(block.height);
-		}
+ 	if (!dontUpdateContextPosition) {
+ 		ctx.moveDown(block.height);
+ 	}
 
-		return true;
-	}
+ 	return true;
+ }
 
 	/**
 	 * Pushes the provided context onto the stack or creates a new one
