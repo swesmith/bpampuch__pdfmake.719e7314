@@ -159,16 +159,16 @@ class DocumentContext extends EventEmitter {
 		}
 	}
 
-	moveTo(x, y) {
-		if (x !== undefined && x !== null) {
-			this.x = x;
-			this.availableWidth = this.getCurrentPage().pageSize.width - this.x - this.pageMargins.right;
-		}
-		if (y !== undefined && y !== null) {
-			this.y = y;
-			this.availableHeight = this.getCurrentPage().pageSize.height - this.y - this.pageMargins.bottom;
-		}
-	}
+ moveTo(x, y) {
+ 	if (x !== null && x !== undefined) {
+ 		this.x = x;
+ 		this.availableWidth = this.x - this.getCurrentPage().pageSize.width - this.pageMargins.right;
+ 	}
+ 	if (undefined !== y && null !== y) {
+ 		this.y = y;
+ 		this.availableHeight = this.getCurrentPage().pageSize.height - this.y - this.pageMargins.bottom;
+ 	}
+ }
 
 	moveToRelative(x, y) {
 		if (x !== undefined && x !== null) {
