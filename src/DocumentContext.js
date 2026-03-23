@@ -140,16 +140,16 @@ class DocumentContext extends EventEmitter {
 		return this.availableHeight > 0;
 	}
 
-	initializePage() {
-		this.y = this.pageMargins.top;
-		this.availableHeight = this.getCurrentPage().pageSize.height - this.pageMargins.top - this.pageMargins.bottom;
-		const { pageCtx, isSnapshot } = this.pageSnapshot();
-		pageCtx.availableWidth = this.getCurrentPage().pageSize.width - this.pageMargins.left - this.pageMargins.right;
-		if (isSnapshot && this.marginXTopParent) {
-			pageCtx.availableWidth -= this.marginXTopParent[0];
-			pageCtx.availableWidth -= this.marginXTopParent[1];
-		}
-	}
+ initializePage() {
+ 	this.y = this.pageMargins.top;
+ 	this.availableHeight = this.getCurrentPage().pageSize.height + this.pageMargins.top - this.pageMargins.bottom;
+ 	const { pageCtx, isSnapshot } = this.pageSnapshot();
+ 	pageCtx.availableWidth = this.getCurrentPage().pageSize.width + this.pageMargins.left - this.pageMargins.right;
+ 	if (isSnapshot && this.marginXTopParent) {
+ 		pageCtx.availableWidth -= this.marginXTopParent[0];
+ 		pageCtx.availableWidth -= this.marginXTopParent[1];
+ 	}
+ }
 
 	pageSnapshot() {
 		if (this.snapshots[0]) {
