@@ -806,140 +806,138 @@ class LayoutBuilder {
 		return null;
 	}
 
-	processRow({ marginX = [0, 0], dontBreakRows = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height }) {
-		const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
-		let pageBreaks = [];
-		let pageBreaksByRowSpan = [];
-		let positions = [];
-		let willBreakByHeight = false;
-		widths = widths || cells;
+ processRow({ marginX = [0, 0], dontBreakRows = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height }) {
+ 	const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
+ 	let pageBreaks = [];
+ 	let pageBreaksByRowSpan = [];
+ 	let positions = [];
+ 	let willBreakByHeight = false;
+ 	widths = widths || cells;
 
-		// Check if row should break by height
-		if (!isUnbreakableRow && height > this.writer.context().availableHeight) {
-			willBreakByHeight = true;
-		}
+ 	// Check if row should break by height
+ 	if (!isUnbreakableRow && height > this.writer.context().availableHeight) {
+ 		willBreakByHeight = true;
+ 	}
 
-		// Use the marginX if we are in a top level table/column (not nested)
-		const marginXParent = this.nestedLevel === 1 ? marginX : null;
-		const _bottomByPage = tableNode ? tableNode._bottomByPage : null;
-		this.writer.context().beginColumnGroup(marginXParent, _bottomByPage);
+ 	// Use the marginX if we are in a top level table/column (not nested)
+ 	const marginXParent = this.nestedLevel === 1 ? marginX : null;
+ 	const _bottomByPage = tableNode ? tableNode._bottomByPage : null;
+ 	this.writer.context().beginColumnGroup(marginXParent, _bottomByPage);
 
-		for (let i = 0, l = cells.length; i < l; i++) {
-			let cell = cells[i];
+ 	for (let i = 0, l = cells.length; i < l; i++) {
+ 		let cell = cells[i];
 
-			// Page change handler
-			const storePageBreakClosure = data => {
-				const startsRowSpan = cell.rowSpan && cell.rowSpan > 1;
-				if (startsRowSpan) {
-					data.rowSpan = cell.rowSpan;
-				}
-				data.rowIndex = rowIndex;
-				this._storePageBreakData(data, startsRowSpan, pageBreaks, tableNode);
-			};
+ 		// Page change handler
+ 		const storePageBreakClosure = data => {
+ 			const startsRowSpan = cell.rowSpan && cell.rowSpan > 1;
+ 			if (startsRowSpan) {
+ 				data.rowSpan = cell.rowSpan;
+ 			}
+ 			data.rowIndex = rowIndex;
+ 			this._storePageBreakData(data, startsRowSpan, pageBreaks, tableNode);
+ 		};
 
-			this.writer.addListener('pageChanged', storePageBreakClosure);
+ 		this.writer.addListener('pageChanged', storePageBreakClosure);
 
-			let width = widths[i]._calcWidth;
-			let leftOffset = this._colLeftOffset(i, gaps);
-			// Check if exists and retrieve the cell that started the rowspan in case we are in the cell just after
-			let startingSpanCell = this._findStartingRowSpanCell(cells, i);
+ 		let width = widths[i]._calcWidth;
+ 		let leftOffset = this._colLeftOffset(i, gaps);
+ 		// Check if exists and retrieve the cell that started the rowspan in case we are in the cell just after
+ 		let startingSpanCell = this._findStartingRowSpanCell(cells, i);
 
-			if (cell.colSpan && cell.colSpan > 1) {
-				for (let j = 1; j < cell.colSpan; j++) {
-					width += widths[++i]._calcWidth + gaps[i];
-				}
-			}
+ 		if (cell.colSpan && cell.colSpan > 1) {
+			
+ 		}
 
-			// if rowspan starts in this cell, we retrieve the last cell affected by the rowspan
-			const rowSpanEndingCell = this._getRowSpanEndingCell(tableBody, rowIndex, cell, i);
-			if (rowSpanEndingCell) {
-				// We store a reference of the ending cell in the first cell of the rowspan
-				cell._endingCell = rowSpanEndingCell;
-				cell._endingCell._startingRowSpanY = cell._startingRowSpanY;
-			}
+ 		// if rowspan starts in this cell, we retrieve the last cell affected by the rowspan
+ 		const rowSpanEndingCell = this._getRowSpanEndingCell(tableBody, rowIndex, cell, i);
+ 		if (rowSpanEndingCell) {
+ 			// We store a reference of the ending cell in the first cell of the rowspan
+ 			cell._endingCell = rowSpanEndingCell;
+ 			cell._endingCell._startingRowSpanY = cell._startingRowSpanY;
+ 		}
 
-			// If we are after a cell that started a rowspan
-			let endOfRowSpanCell = null;
-			if (startingSpanCell && startingSpanCell._endingCell) {
-				// Reference to the last cell of the rowspan
-				endOfRowSpanCell = startingSpanCell._endingCell;
-				// Store if we are in an unbreakable block when we save the context and the originalX
-				if (this.writer.transactionLevel > 0) {
-					endOfRowSpanCell._isUnbreakableContext = true;
-					endOfRowSpanCell._originalXOffset = this.writer.originalX;
-				}
-			}
+ 		// If we are after a cell that started a rowspan
+ 		let endOfRowSpanCell = null;
+ 		if (startingSpanCell && startingSpanCell._endingCell) {
+ 			// Reference to the last cell of the rowspan
+ 			endOfRowSpanCell = startingSpanCell._endingCell;
+ 			// Store if we are in an unbreakable block when we save the context and the originalX
+ 			if (this.writer.transactionLevel > 0) {
+ 				endOfRowSpanCell._isUnbreakableContext = true;
+ 				endOfRowSpanCell._originalXOffset = this.writer.originalX;
+ 			}
+ 		}
 
-			// We pass the endingSpanCell reference to store the context just after processing rowspan cell
-			this.writer.context().beginColumn(width, leftOffset, endOfRowSpanCell);
+ 		// We pass the endingSpanCell reference to store the context just after processing rowspan cell
+ 		this.writer.context().beginColumn(width, leftOffset, endOfRowSpanCell);
 
-			if (!cell._span) {
-				this.processNode(cell);
-				this.writer.context().updateBottomByPage();
-				addAll(positions, cell.positions);
-			} else if (cell._columnEndingContext) {
-				let discountY = 0;
-				if (dontBreakRows) {
-					// Calculate how many points we have to discount to Y when dontBreakRows and rowSpan are combined
-					const ctxBeforeRowSpanLastRow = this.writer.contextStack[this.writer.contextStack.length - 1];
-					discountY = ctxBeforeRowSpanLastRow.y - cell._startingRowSpanY;
-				}
-				let originalXOffset = 0;
-				// If context was saved from an unbreakable block and we are not in an unbreakable block anymore
-				// We have to sum the originalX (X before starting unbreakable block) to X
-				if (cell._isUnbreakableContext && !this.writer.transactionLevel) {
-					originalXOffset = cell._originalXOffset;
-				}
-				// row-span ending
-				// Recover the context after processing the rowspanned cell
-				this.writer.context().markEnding(cell, originalXOffset, discountY);
-			}
-			this.writer.removeListener('pageChanged', storePageBreakClosure);
-		}
+ 		if (!cell._span) {
+ 			this.processNode(cell);
+ 			this.writer.context().updateBottomByPage();
+ 			addAll(positions, cell.positions);
+ 		} else if (cell._columnEndingContext) {
+ 			let discountY = 0;
+ 			if (dontBreakRows) {
+ 				// Calculate how many points we have to discount to Y when dontBreakRows and rowSpan are combined
+ 				const ctxBeforeRowSpanLastRow = this.writer.contextStack[this.writer.contextStack.length - 1];
+ 				discountY = ctxBeforeRowSpanLastRow.y - cell._startingRowSpanY;
+ 			}
+ 			let originalXOffset = 0;
+ 			// If context was saved from an unbreakable block and we are not in an unbreakable block anymore
+ 			// We have to sum the originalX (X before starting unbreakable block) to X
+ 			if (cell._isUnbreakableContext && !this.writer.transactionLevel) {
+ 				originalXOffset = cell._originalXOffset;
+ 			}
+ 			// row-span ending
+ 			// Recover the context after processing the rowspanned cell
+ 			this.writer.context().markEnding(cell, originalXOffset, discountY);
+ 		}
+ 		this.writer.removeListener('pageChanged', storePageBreakClosure);
+ 	}
 
-		// Check if last cell is part of a span
-		let endingSpanCell = null;
-		const lastColumn = cells.length > 0 ? cells[cells.length - 1] : null;
-		if (lastColumn) {
-			// Previous column cell has a rowspan
-			if (lastColumn._endingCell) {
-				endingSpanCell = lastColumn._endingCell;
-				// Previous column cell is part of a span
-			} else if (lastColumn._span === true) {
-				// We get the cell that started the span where we set a reference to the ending cell
-				const startingSpanCell = this._findStartingRowSpanCell(cells, cells.length);
-				if (startingSpanCell) {
-					// Context will be stored here (ending cell)
-					endingSpanCell = startingSpanCell._endingCell;
-					// Store if we are in an unbreakable block when we save the context and the originalX
-					if (this.writer.transactionLevel > 0) {
-						endingSpanCell._isUnbreakableContext = true;
-						endingSpanCell._originalXOffset = this.writer.originalX;
-					}
-				}
-			}
-		}
+ 	// Check if last cell is part of a span
+ 	let endingSpanCell = null;
+ 	const lastColumn = cells.length > 0 ? cells[cells.length - 1] : null;
+ 	if (lastColumn) {
+ 		// Previous column cell has a rowspan
+ 		if (lastColumn._endingCell) {
+ 			endingSpanCell = lastColumn._endingCell;
+ 			// Previous column cell is part of a span
+ 		} else if (lastColumn._span === true) {
+ 			// We get the cell that started the span where we set a reference to the ending cell
+ 			const startingSpanCell = this._findStartingRowSpanCell(cells, cells.length);
+ 			if (startingSpanCell) {
+ 				// Context will be stored here (ending cell)
+ 				endingSpanCell = startingSpanCell._endingCell;
+ 				// Store if we are in an unbreakable block when we save the context and the originalX
+ 				if (this.writer.transactionLevel > 0) {
+ 					endingSpanCell._isUnbreakableContext = true;
+ 					endingSpanCell._originalXOffset = this.writer.originalX;
+ 				}
+ 			}
+ 		}
+ 	}
 
-		// If content did not break page, check if we should break by height
-		if (willBreakByHeight && !isUnbreakableRow && pageBreaks.length === 0) {
-			this.writer.context().moveDown(this.writer.context().availableHeight);
-			this.writer.moveToNextPage();
-		}
+ 	// If content did not break page, check if we should break by height
+ 	if (willBreakByHeight && !isUnbreakableRow && pageBreaks.length === 0) {
+ 		this.writer.context().moveDown(this.writer.context().availableHeight);
+ 		this.writer.moveToNextPage();
+ 	}
 
-		const bottomByPage = this.writer.context().completeColumnGroup(height, endingSpanCell);
+ 	const bottomByPage = this.writer.context().completeColumnGroup(height, endingSpanCell);
 
-		if (tableNode) {
-			tableNode._bottomByPage = bottomByPage;
-			// If there are page breaks in this row, update data with prevY of last cell
-			this._updatePageBreaksData(pageBreaks, tableNode, rowIndex);
-		}
+ 	if (tableNode) {
+ 		tableNode._bottomByPage = bottomByPage;
+ 		// If there are page breaks in this row, update data with prevY of last cell
+ 		this._updatePageBreaksData(pageBreaks, tableNode, rowIndex);
+ 	}
 
-		return {
-			pageBreaksBySpan: pageBreaksByRowSpan,
-			pageBreaks: pageBreaks,
-			positions: positions
-		};
-	}
+ 	return {
+ 		pageBreaksBySpan: pageBreaksByRowSpan,
+ 		pageBreaks: pageBreaks,
+ 		positions: positions
+ 	};
+ }
 
 	// lists
 	processList(orderedList, node) {
