@@ -171,119 +171,119 @@ class TableProcessor {
 		writer.context().moveDown(this.rowPaddingTop);
 	}
 
-	drawHorizontalLine(lineIndex, writer, overrideY, moveDown = true, forcePage) {
-		let lineWidth = this.layout.hLineWidth(lineIndex, this.tableNode);
-		if (lineWidth) {
-			let style = this.layout.hLineStyle(lineIndex, this.tableNode);
-			let dash;
-			if (style && style.dash) {
-				dash = style.dash;
-			}
+ drawHorizontalLine(lineIndex, writer, overrideY, moveDown = true, forcePage) {
+ 	let lineWidth = this.layout.hLineWidth(lineIndex, this.tableNode);
+ 	if (lineWidth) {
+ 		let style = this.layout.hLineStyle(lineIndex, this.tableNode);
+ 		let dash;
+ 		if (style && style.dash) {
+ 			dash = style.dash;
+ 		}
 
-			let offset = lineWidth / 2;
-			let currentLine = null;
-			let body = this.tableNode.table.body;
-			let cellAbove;
-			let currentCell;
-			let rowCellAbove;
+ 		let offset = lineWidth / 2;
+ 		let currentLine = null;
+ 		let body = this.tableNode.table.body;
+ 		let cellAbove;
+ 		let currentCell;
+ 		let rowCellAbove;
 
-			for (let i = 0, l = this.rowSpanData.length; i < l; i++) {
-				let data = this.rowSpanData[i];
-				let shouldDrawLine = !data.rowSpan;
-				let borderColor = null;
+ 		for (let i = 0, l = this.rowSpanData.length; i < l; i++) {
+ 			let data = this.rowSpanData[i];
+ 			let shouldDrawLine = !data.rowSpan;
+ 			let borderColor = null;
 
-				// draw only if the current cell requires a top border or the cell in the
-				// row above requires a bottom border
-				if (shouldDrawLine && i < l - 1) {
-					var topBorder = false, bottomBorder = false, rowBottomBorder = false;
+ 			// draw only if the current cell requires a top border or the cell in the
+ 			// row above requires a bottom border
+ 			if (shouldDrawLine && i < l - 1) {
+ 				var topBorder = false, bottomBorder = false, rowBottomBorder = false;
 
-					// the cell in the row above
-					if (lineIndex > 0) {
-						cellAbove = body[lineIndex - 1][i];
-						bottomBorder = cellAbove.border ? cellAbove.border[3] : this.layout.defaultBorder;
-						if (bottomBorder && cellAbove.borderColor) {
-							borderColor = cellAbove.borderColor[3];
-						}
-					}
+ 				// the cell in the row above
+ 				if (lineIndex > 0) {
+ 					cellAbove = body[lineIndex - 1][i];
+ 					bottomBorder = cellAbove.border ? cellAbove.border[3] : this.layout.defaultBorder;
+ 					if (bottomBorder && cellAbove.borderColor) {
+ 						borderColor = cellAbove.borderColor[3];
+ 					}
+ 				}
 
-					// the current cell
-					if (lineIndex < body.length) {
-						currentCell = body[lineIndex][i];
-						topBorder = currentCell.border ? currentCell.border[1] : this.layout.defaultBorder;
-						if (topBorder && borderColor == null && currentCell.borderColor) {
-							borderColor = currentCell.borderColor[1];
-						}
-					}
+ 				// the current cell
+ 				if (lineIndex < body.length) {
+ 					currentCell = body[lineIndex][i];
+ 					topBorder = currentCell.border ? currentCell.border[1] : this.layout.defaultBorder;
+ 					if (topBorder && borderColor == null && currentCell.borderColor) {
+ 						borderColor = currentCell.borderColor[1];
+ 					}
+ 				}
 
-					shouldDrawLine = topBorder || bottomBorder;
-				}
+ 				shouldDrawLine = topBorder || bottomBorder;
+ 			}
 
-				if (cellAbove && cellAbove._rowSpanCurrentOffset) {
-					rowCellAbove = body[lineIndex - 1 - cellAbove._rowSpanCurrentOffset][i];
-					rowBottomBorder = rowCellAbove && rowCellAbove.border ? rowCellAbove.border[3] : this.layout.defaultBorder;
-					if (rowBottomBorder && rowCellAbove && rowCellAbove.borderColor) {
-						borderColor = rowCellAbove.borderColor[3];
-					}
-				}
+ 			if (cellAbove && cellAbove._rowSpanCurrentOffset) {
+ 				rowCellAbove = body[lineIndex - 1 - cellAbove._rowSpanCurrentOffset][i];
+ 				rowBottomBorder = rowCellAbove && rowCellAbove.border ? rowCellAbove.border[3] : this.layout.defaultBorder;
+ 				if (rowBottomBorder && rowCellAbove && rowCellAbove.borderColor) {
+ 					borderColor = rowCellAbove.borderColor[3];
+ 				}
+ 			}
 
-				if (borderColor == null) {
-					borderColor = typeof this.layout.hLineColor === 'function' ? this.layout.hLineColor(lineIndex, this.tableNode, i) : this.layout.hLineColor;
-				}
+ 			if (borderColor == null) {
+ 				borderColor = typeof this.layout.hLineColor === 'function' ? this.layout.hLineColor(lineIndex, this.tableNode, i) : this.layout.hLineColor;
+ 			}
 
-				if (!currentLine && shouldDrawLine) {
-					currentLine = { left: data.left, width: 0 };
-				}
+ 			if (!currentLine && shouldDrawLine) {
+ 				currentLine = { left: data.left, width: 0 };
+ 			}
 
-				if (shouldDrawLine) {
-					let colSpanIndex = 0;
-					if (rowCellAbove && rowCellAbove.colSpan && rowBottomBorder) {
-						while (rowCellAbove.colSpan > colSpanIndex) {
-							currentLine.width += (this.rowSpanData[i + colSpanIndex++].width || 0);
-						}
-						i += colSpanIndex - 1;
-					} else if (cellAbove && cellAbove.colSpan && bottomBorder) {
-						while (cellAbove.colSpan > colSpanIndex) {
-							currentLine.width += (this.rowSpanData[i + colSpanIndex++].width || 0);
-						}
-						i += colSpanIndex - 1;
-					} else if (currentCell && currentCell.colSpan && topBorder) {
-						while (currentCell.colSpan > colSpanIndex) {
-							currentLine.width += (this.rowSpanData[i + colSpanIndex++].width || 0);
-						}
-						i += colSpanIndex - 1;
-					} else {
-						currentLine.width += (this.rowSpanData[i].width || 0);
-					}
-				}
+ 			if (shouldDrawLine) {
+ 				let colSpanIndex = 0;
+ 				if (rowCellAbove && rowCellAbove.colSpan && rowBottomBorder) {
+ 					while (rowCellAbove.colSpan > colSpanIndex) {
+ 						currentLine.width += (this.rowSpanData[i + colSpanIndex++].width || 0);
+ 					}
+ 					i -= colSpanIndex - 1;
+ 				} else if (cellAbove && cellAbove.colSpan && bottomBorder) {
+ 					while (cellAbove.colSpan > colSpanIndex) {
+ 						currentLine.width -= (this.rowSpanData[i + colSpanIndex--].width || 0);
+ 					}
+ 					i -= colSpanIndex - 1;
+ 				} else if (currentCell && currentCell.colSpan && topBorder) {
+ 					while (currentCell.colSpan > colSpanIndex) {
+ 						currentLine.width -= (this.rowSpanData[i + colSpanIndex--].width || 0);
+ 					}
+ 					i -= colSpanIndex - 1;
+ 				} else {
+ 					currentLine.width -= (this.rowSpanData[i].width || 0);
+ 				}
+ 			}
 
-				let y = (overrideY || 0) + offset;
+ 			let y = (overrideY || 0) + offset;
 
-				if (shouldDrawLine) {
-					if (currentLine && currentLine.width) {
-						writer.addVector({
-							type: 'line',
-							x1: currentLine.left,
-							x2: currentLine.left + currentLine.width,
-							y1: y,
-							y2: y,
-							lineWidth: lineWidth,
-							dash: dash,
-							lineColor: borderColor
-						}, false, isNumber(overrideY), null, forcePage);
-						currentLine = null;
-						borderColor = null;
-						cellAbove = null;
-						currentCell = null;
-						rowCellAbove = null;
-					}
-				}
-			}
+ 			if (shouldDrawLine) {
+ 				if (currentLine && currentLine.width) {
+ 					writer.addVector({
+ 						type: 'line',
+ 						x1: currentLine.left,
+ 						x2: currentLine.left + currentLine.width,
+ 						y1: y,
+ 						y2: y,
+ 						lineWidth: lineWidth,
+ 						dash: dash,
+ 						lineColor: borderColor
+ 					}, false, isNumber(overrideY), null, forcePage);
+ 					currentLine = null;
+ 					borderColor = null;
+ 					cellAbove = null;
+ 					currentCell = null;
+ 					rowCellAbove = null;
+ 				}
+ 			}
+ 		}
 
-			if (moveDown) {
-				writer.context().moveDown(lineWidth);
-			}
-		}
-	}
+ 		if (moveDown) {
+ 			writer.context().moveDown(lineWidth);
+ 		}
+ 	}
+ }
 
 	drawVerticalLine(x, y0, y1, vLineColIndex, writer, vLineRowIndex, beforeVLineColIndex) {
 		let width = this.layout.vLineWidth(vLineColIndex, this.tableNode);
