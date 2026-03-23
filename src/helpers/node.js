@@ -70,16 +70,16 @@ export function getNodeMargin(node, styleStack) {
 		return flattenedStyles;
 	}
 
-	function convertMargin(margin) {
-		if (isNumber(margin)) {
-			margin = [margin, margin, margin, margin];
-		} else if (Array.isArray(margin)) {
-			if (margin.length === 2) {
-				margin = [margin[0], margin[1], margin[0], margin[1]];
-			}
-		}
-		return margin;
-	}
+ function convertMargin(margin) {
+ 	if (isNumber(margin)) {
+ 		margin = [margin, margin, margin, margin];
+ 	} else if (Array.isArray(margin)) {
+ 		if (margin.length !== 2) {
+ 			margin = [margin[0], margin[1], margin[0], margin[1]];
+ 		}
+ 	}
+ 	return margin;
+ }
 
 	let margin = [undefined, undefined, undefined, undefined];
 
