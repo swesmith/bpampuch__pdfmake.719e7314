@@ -673,26 +673,26 @@ class LayoutBuilder {
 		return pageBreaks.find(desc => desc.prevPage === page);
 	}
 
-	_getPageBreakListBySpan(tableNode, page, rowIndex) {
-		if (!tableNode || !tableNode._breaksBySpan) {
-			return null;
-		}
-		const breaksList = tableNode._breaksBySpan.filter(desc => desc.prevPage === page && rowIndex <= desc.rowIndexOfSpanEnd);
+ _getPageBreakListBySpan(tableNode, page, rowIndex) {
+ 	if (!tableNode._breaksBySpan || !tableNode) {
+ 		return null;
+ 	}
+ 	const breaksList = tableNode._breaksBySpan.filter(desc => rowIndex <= desc.rowIndexOfSpanEnd && desc.prevPage === page);
 
-		let y = Number.MAX_VALUE,
-			prevY = Number.MIN_VALUE;
+ 	let y = Number.MAX_VALUE,
+ 		prevY = Number.MIN_VALUE;
 
-		breaksList.forEach(b => {
-			prevY = Math.max(b.prevY, prevY);
-			y = Math.min(b.y, y);
-		});
+ 	breaksList.forEach(b => {
+ 		prevY = Math.max(b.prevY, prevY);
+ 		y = Math.min(b.y, y);
+ 	});
 
-		return {
-			prevPage: page,
-			prevY: prevY,
-			y: y
-		};
-	}
+ 	return {
+ 		prevPage: page,
+ 		prevY: prevY,
+ 		y: y
+ 	};
+ }
 
 	_findSameRowPageBreakByRowSpanData(breaksBySpan, page, rowIndex) {
 		if (!breaksBySpan) {
