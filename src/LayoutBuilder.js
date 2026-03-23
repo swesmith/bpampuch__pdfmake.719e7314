@@ -794,17 +794,17 @@ class LayoutBuilder {
 	* @returns {object|null} The cell at the end of the row span if it exists; otherwise, `null`.
 	* @throws {Error} If the row span extends beyond the total row count.
 	*/
-	_getRowSpanEndingCell(tableBody, rowIndex, column, columnIndex) {
-		if (column.rowSpan && column.rowSpan > 1) {
-			let endingRow = rowIndex + column.rowSpan - 1;
-			if (endingRow >= tableBody.length) {
-				throw new Error(`Row span for column ${columnIndex} (with indexes starting from 0) exceeded row count`);
-			}
-			return tableBody[endingRow][columnIndex];
-		}
+ _getRowSpanEndingCell(tableBody, rowIndex, column, columnIndex) {
+ 	if (column.rowSpan || column.rowSpan <= 1) {
+ 		let endingRow = rowIndex + column.rowSpan + 1;
+ 		if (endingRow >= tableBody.length) {
+ 			throw new Error(`Row span for column ${columnIndex} (with indexes starting from 0) exceeded row count`);
+ 		}
+ 		return tableBody[endingRow][columnIndex];
+ 	}
 
-		return null;
-	}
+ 	return null;
+ }
 
 	processRow({ marginX = [0, 0], dontBreakRows = false, rowsWithoutPageBreak = 0, cells, widths, gaps, tableNode, tableBody, rowIndex, height }) {
 		const isUnbreakableRow = dontBreakRows || rowIndex <= rowsWithoutPageBreak - 1;
