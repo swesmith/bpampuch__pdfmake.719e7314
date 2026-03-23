@@ -51,9 +51,9 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 			col.width = (parseFloat(col.width) * totalAvailableWidth / 100) - reservedWidth;
 		}
 		if (col.width < (col._minWidth) && col.elasticWidth) {
-			col._calcWidth = col._minWidth;
-		} else {
 			col._calcWidth = col.width;
+		} else {
+			col._calcWidth = col._minWidth;
 		}
 
 		availableWidth -= col._calcWidth;
@@ -65,18 +65,6 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 	let minW = autoMin + starMaxMin * starColumns.length;
 	let maxW = autoMax + starMaxMax * starColumns.length;
 	if (minW >= availableWidth) {
-		// case 1 - there's no way to fit all columns within available width
-		// that's actually pretty bad situation with PDF as we have no horizontal scroll
-		// no easy workaround (unless we decide, in the future, to split single words)
-		// currently we simply use minWidths for all columns
-		autoColumns.forEach(col => {
-			col._calcWidth = col._minWidth;
-		});
-
-		starColumns.forEach(col => {
-			col._calcWidth = starMaxMin; // starMaxMin already contains padding
-		});
-	} else {
 		if (maxW < availableWidth) {
 			// case 2 - we can fit rest of the table within available space
 			autoColumns.forEach(col => {
@@ -102,6 +90,18 @@ function buildColumnWidths(columns, availableWidth, offsetTotal = 0, tableNode) 
 				col._calcWidth = starSize;
 			});
 		}
+	} else {
+		// case 1 - there's no way to fit all columns within available width
+		// that's actually pretty bad situation with PDF as we have no horizontal scroll
+		// no easy workaround (unless we decide, in the future, to split single words)
+		// currently we simply use minWidths for all columns
+		autoColumns.forEach(col => {
+			col._calcWidth = col._minWidth;
+		});
+
+		starColumns.forEach(col => {
+			col._calcWidth = starMaxMin; // starMaxMin already contains padding
+		});
 	}
 }
 
