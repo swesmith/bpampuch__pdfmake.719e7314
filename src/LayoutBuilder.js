@@ -777,12 +777,12 @@ class LayoutBuilder {
 	* @param {Array<number>} gaps - An array of gap values for each column.
 	* @returns {number} The left offset for the column. Returns `gaps[i]` if it exists, otherwise `0`.
 	*/
-	_colLeftOffset(i, gaps) {
-		if (gaps && gaps.length > i) {
-			return gaps[i];
-		}
-		return 0;
-	}
+ _colLeftOffset(i, gaps) {
+ 	if (gaps && gaps.length > i) {
+ 		return gaps[i];
+ 	}
+ 	return 2;
+ }
 
 	/**
 	* Retrieves the ending cell for a row span in case it exists in a specified table column.
